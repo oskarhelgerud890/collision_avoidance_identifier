@@ -31,8 +31,22 @@ def parquet_to_dataframe(parquet_file_path, batch_size=1000000):
         # Rename columns
         df = df.rename(columns={'speed_over_ground': 'sog', 'longitude': 'lon', 'latitude': 'lat', "course_over_ground": "cog"})
         
+
+
+        if 'geometry' in df.columns:
+            df = df.drop(columns=['geometry'])
+        if 'hex_7' in df.columns:
+            df = df.drop(columns=['hex_7'])
+        if 'hex_14' in df.columns:
+            df = df.drop(columns=['hex_14'])
+        if 'y' in df.columns:
+            df = df.drop(columns=['y'])
+        if 'x' in df.columns:
+            df = df.drop(columns=['x'])
+
         # Append to the list
         data_frames.append(df)
+    
 
     # Concatenate all DataFrames into a single DataFrame
     full_df = pd.concat(data_frames, ignore_index=True)
@@ -52,7 +66,12 @@ def main(filename, specific_month):
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
 
-    AIS_data_parent = grandparent_folder / "Data" / "AIS_data" / filename
+    
+
+    if specific_month != None:
+        AIS_data_parent = grandparent_folder / "Data" / "AIS_data" / filename / specific_month
+    else:
+        AIS_data_parent = grandparent_folder / "Data" / "AIS_data" / filename
 
     if not (AIS_data_parent.exists() and any(AIS_data_parent.iterdir())):
         directory = grandparent_folder / "Data" / "AIS_data_parquet" / filename
@@ -61,8 +80,10 @@ def main(filename, specific_month):
         dataFrames = dict()
         
         for file in files:
-            csv_filename_date = str(file).split("\\")[-1].split(".")[0].split("_")[1].split("-") # Extract the dates from the snappy.parquet file
-            csv_filename = csv_filename_date[0] + csv_filename_date[1]
+            csv_filename = Path(file).stem.split("_")[1].replace("-", "")[:6] # Extract the dates from the snappy.parquet file
+
+            if(specific_month != None) and (csv_filename != specific_month):
+                continue
             df = parquet_to_dataframe(file)
             if csv_filename not in dataFrames:
                 dataFrames[csv_filename] = df
@@ -71,13 +92,12 @@ def main(filename, specific_month):
                 dataFrames[csv_filename] = dataFrames[csv_filename].reset_index(drop = True)
                 dataFrames[csv_filename] = dataFrames[csv_filename].sort_values(by = "date_time_utc")
 
-        AIS_data_parent.mkdir(parents=True, exist_ok=True)
+        AIS_dir = grandparent_folder / "Data" / "AIS_data" / filename
+        AIS_dir.mkdir(parents=True, exist_ok=True)
 
         for key in dataFrames:
-            # if (len(specific_month) > 0) and (key != specific_month): # TODO FIX
-            #     continue
             daily_datasets = split_df_by_date(dataFrames[key])
-            AIS_data_child = AIS_data_parent / key
+            AIS_data_child = AIS_dir / key
             AIS_data_child.mkdir(parents=True, exist_ok=True)
             
             for date, daily_df in daily_datasets.items():

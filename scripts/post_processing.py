@@ -89,8 +89,18 @@ def remove_duplicates(df):
     df = df.drop(columns='pair')  # Drop the temporary pair column
     return df
 
+def save_file(df, output_path, filename):
+    if len(df) == 0:
+        print(f"No {filename} cases found")
+    else:
+        output_path = output_path / f"{filename}.csv"
+        if output_path.exists():
+            output_path.unlink()
+        df.to_csv(output_path, sep=',', encoding='utf-8', index=False)
+        print(f"{filename} cases found: {len(df)}")
 
-def main(filename):
+
+def main(filename, specific_month):
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
 
@@ -98,7 +108,12 @@ def main(filename):
 
     files = list(analyzed_encounter_dir.glob("*.csv"))
 
-    output_path = grandparent_folder / "Data" / "Output_data" / filename
+    if specific_month != None:
+        specific_month_YYYY = specific_month[:4]
+        specific_month_MM = specific_month[4:]
+        files = [f for f in files if ((f.name.split(" ")[2][:2] == specific_month_MM) and (f.name.split(" ")[2][-5:-1] == specific_month_YYYY))]
+
+    output_path = grandparent_folder / "Data" / "Output_data" / filename / "Identified_encounters"
 
     if not output_path.exists():
         output_path.mkdir(parents=True, exist_ok=True)
@@ -111,14 +126,8 @@ def main(filename):
     OTGW_df = remove_duplicates(OTGW_df)
     OTSO_df = remove_duplicates(OTSO_df)
 
-    HO_df.to_csv(output_path / "HO.csv", sep=',', encoding='utf-8', index=False)
-    CRGW_df.to_csv(output_path / "CRGW.csv", sep=',', encoding='utf-8', index=False)
-    CRSO_df.to_csv(output_path / "CRSO.csv", sep=',', encoding='utf-8', index=False)
-    OTGW_df.to_csv(output_path / "OTGW.csv", sep=',', encoding='utf-8', index=False)
-    OTSO_df.to_csv(output_path / "OTSO.csv", sep=',', encoding='utf-8', index=False)
-    
-
-
-
-    
-
+    save_file(HO_df, output_path, "HO")
+    save_file(CRGW_df, output_path, "CRGW")
+    save_file(CRSO_df, output_path, "CRSO")
+    save_file(OTGW_df, output_path, "OTGW")
+    save_file(OTSO_df, output_path, "OTSO")

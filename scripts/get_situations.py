@@ -70,28 +70,6 @@ class NearData:
         if not os.path.exists(folder_name):
             os.makedirs(folder_name)
 
-        # if os.path.exists(folder_name):
-        #     files = []
-        #     for (dirpath, dirnames, filenames) in os.walk(folder_name + '/'):
-        #         files.extend(filenames)
-        #         break
-
-        #     for f in files:
-        #         if '_info' in f:
-        #             df = pd.read_csv(folder_name + '/' + f, sep = ',', \
-        #                     parse_dates = ['date_start', 'date_stop'], \
-        #                     dtype={'core_area':'string', 'outer_area':'string'})
-
-        #             df['core_area'] = [ast.literal_eval(s) for s in df['core_area'].to_list()]   # THIS LINE
-        #             df['outer_area'] = [ast.literal_eval(s) for s in df['outer_area'].to_list()]    # THIS LINE
-
-
-        #             self.encs = self.encs.append(df)
-        #             del df
-        # else:
-        #     os.makedirs(folder_name)
-
-
         mm = self.all_col
         self.dic = {}
         for i, m1 in enumerate(mm):
@@ -273,7 +251,7 @@ def processTimespan(folder, AIS_name, near_name):
     del nr
     gc.collect()
 
-def main(filename):
+def main(filename, specific_month):
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
 
@@ -281,22 +259,23 @@ def main(filename):
 
     directories = [d for d in data_parent.iterdir() if d.is_dir()]
 
+    if specific_month != None:
+        directories = [d for d in directories if d.name == specific_month]
+
     for dir in directories:
         encounter_month_path = grandparent_folder / "Data" / "Processing_files" / "Encounters" / filename / dir.name
         if (encounter_month_path.exists() and any(encounter_month_path.iterdir())):
-            print(f"Encounters already exist for {filename} in {dir}. Skipping.")
+            print(f"Encounters already found for {filename} in {dir.name}. Skipping.")
             continue
 
         proc = []
         all_files = [y for x in os.walk(dir) for y in glob(os.path.join(x[0], '*.csv'))]
         AIS_files = [x for x in all_files if not ('near' in x) and not ('pos' in x)]
 
-        near_files = []
         for AIS_file in AIS_files:
             date = AIS_file.split("\\")[-1].split(".")[0]
             end = AIS_file.split("-")[-1].split(".")[0]
             near_file = str(data_parent / dir / f"nearData_{end}.csv")
-            # near_files.append(str(data_parent / dir / f"nearData_{end}.csv"))
 
             folder = str(dir).split("\\")[-1]
             encounter_folder = grandparent_folder / "Data" / "Processing_files" / "Encounters" / filename / folder / date

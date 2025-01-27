@@ -1,26 +1,32 @@
-import sys
 import pandas as pd
 import numpy as np
-import os
-import matplotlib.pyplot as plt
 from pathlib import Path
 
-def main(filename):
+def main(filename, specific_month):
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
     encounter_dir = grandparent_folder / "Data" / "Processing_files" / "Encounters" / filename
 
-    month_directories = [os.path.join(encounter_dir, d) for d in os.listdir(encounter_dir) if os.path.isdir(os.path.join(encounter_dir, d))]
+    # month_directories = [os.path.join(encounter_dir, d) for d in os.listdir(encounter_dir) if os.path.isdir(os.path.join(encounter_dir, d))]
+    month_directories = [d for d in encounter_dir.iterdir() if d.is_dir()]
+
+    if specific_month != None:
+        month_directories = [d for d in month_directories if d.name == specific_month]
 
     for month_directory in month_directories:
-        month_dir_name = os.path.basename(month_directory)
-        day_directories = [os.path.join(month_directory, d) for d in os.listdir(month_directory) if os.path.isdir(os.path.join(month_directory, d))]
+        # month_dir_name = os.path.basename(month_directory)
+        month_dir_name = month_directory.name
+        # day_directories = [os.path.join(month_directory, d) for d in os.listdir(month_directory) if os.path.isdir(os.path.join(month_directory, d))]
+        day_directories = [d for d in month_directory.iterdir() if d.is_dir()]
         for day_directory in day_directories:
-            day_dir_name = os.path.basename(day_directory)
-            encounter_files = [os.path.join(day_directory, f) for f in os.listdir(day_directory) if f.endswith('.csv')]
+            # day_dir_name = os.path.basename(day_directory)
+            day_dir_name = day_directory.name
+            # encounter_files = [os.path.join(day_directory, f) for f in os.listdir(day_directory) if f.endswith('.csv')]
+            encounter_files = [f for f in day_directory.iterdir() if f.suffix == '.csv']
             
             raw_encounters = []
             for file in encounter_files:
+                file = str(file)
                 if(("_info" in file) | ("60-sec" in file)):
                     continue
                 else:
@@ -30,7 +36,7 @@ def main(filename):
             case_names = []
             
             for case in raw_encounters:
-                case_name = case.split("\\")[-1]
+                case_name = case.split("\\")[-1] # 'Case - 01-01-2022, 08-03-37 - EA5SF.csv'
                 interpolated_case_path = encounter_dir / month_dir_name / day_dir_name / f'{case_name[:-4]}-60-sec.csv'
                 if not interpolated_case_path.exists():
                     case_names.append(case_name)

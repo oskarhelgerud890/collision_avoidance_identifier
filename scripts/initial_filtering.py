@@ -1,22 +1,21 @@
 import pandas as pd
-import matplotlib.pyplot as plt
-import numpy as np
-import geopandas as gpd
 import pandas as pd
 from sklearn.cluster import DBSCAN
-from sklearn.preprocessing import StandardScaler
 import pyproj
-from datetime import datetime
 from pathlib import Path
 from scipy.spatial import cKDTree
 import sys
 
-def localization_docks(filename, db_parameters):
+def localization_docks(filename, dock_name ,db_parameters, specific_month):
     sys.stdout.flush()
     sys.stdout.write("Starting localization of docks... Reading AIS data...\r")
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
-    outer_directory = grandparent_folder / "Data" / "AIS_data" / filename
+    if specific_month != None:
+        outer_directory = grandparent_folder / "Data" / "AIS_data" / filename / specific_month
+    else:
+        outer_directory = grandparent_folder / "Data" / "AIS_data" / filename
+
     files = list(outer_directory.rglob('*.csv'))
     
     def read_and_filter(file):
@@ -40,21 +39,21 @@ def localization_docks(filename, db_parameters):
     for i,chunk in enumerate(chunks_initial):
         sys.stdout.flush()
         sys.stdout.write("Running initial DBScan-clustering on data chunks: %s/%s        \r" % (i+1, len(chunks_initial)))
-        initial_clusters_total.append(db_scan_clusering(chunk, db_parameters["initial"]))
+        initial_clusters_total.append(db_scan_clustering(chunk, db_parameters["initial"]))
     print("Initial clustering completed.")
 
     
     initial_clusters_df = pd.concat(initial_clusters_total, ignore_index=True)
-    initial_clusters_df.to_csv(grandparent_folder / "Data" / "Processing_files" / "Dock_locations" / f"{filename}_initial.csv", index=False)
+    initial_clusters_df.to_csv(grandparent_folder / "Data" / "Processing_files" / "Dock_locations" / f"{dock_name}_initial.csv", index=False)
 
     chunks_docks = [initial_clusters_df[i:i + chunk_size] for i in range(0, initial_clusters_df.shape[0], chunk_size)]
     docks_total = []
     for i,chunk in enumerate(chunks_docks):
         sys.stdout.flush()
         sys.stdout.write("Running docks DBScan-clustering on initial chunks: %s/%s        \r" % (i+1, len(chunks_docks)))
-        docks_total.append(db_scan_clusering(chunk, db_parameters["docks"]))
+        docks_total.append(db_scan_clustering(chunk, db_parameters["docks"]))
     docks_total_df = pd.concat(docks_total, ignore_index=True)
-    docks_total_df.to_csv(grandparent_folder / "Data" / "Processing_files" / "Dock_locations" / f"{filename}_docks.csv", index=False)
+    docks_total_df.to_csv(grandparent_folder / "Data" / "Processing_files" / "Dock_locations" / f"{dock_name}_docks.csv", index=False)
     
 def generate_ship_info(df, filename, grandparent_folder):
     ship_info_df = df[["mmsi","imo","name","callsign","length","width","type","date_min","date_max"]]
@@ -68,7 +67,7 @@ def generate_ship_info(df, filename, grandparent_folder):
     ship_info_df.to_csv(grandparent_folder / "Data" / "Processing_files" / "Ship_info" / f"{filename}_ship_info.csv", index=False)
 
 
-def db_scan_clusering(chunk, db_parameters):
+def db_scan_clustering(chunk, db_parameters):
     # Step 3: Convert latitude and longitude to meters for DBScan
     # Using a UTM projection to convert lat/lon to a planar coordinate system
     proj = pyproj.Proj(proj='utm', zone=32, ellps='WGS84', preserve_units=False)
@@ -102,12 +101,16 @@ def db_scan_clusering(chunk, db_parameters):
     # Display or save the results
     return clusters
 
-def remove_docks(filename, docks_df, distance_docks):
+def remove_docks(filename, docks_df, distance_docks, specific_month):
     print("Removing dock data from ship data...")
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
-    AIS_data_directory = grandparent_folder / "Data" / "AIS_data" / filename
     docks_removed_directory_parent = grandparent_folder / "Data" / "Processing_files" / "AIS_data_docked_vessels_removed" / filename
+    
+    if specific_month != None:
+        AIS_data_directory = grandparent_folder / "Data" / "AIS_data" / filename / specific_month
+    else:
+        AIS_data_directory = grandparent_folder / "Data" / "AIS_data" / filename
 
     files = list(AIS_data_directory.rglob('*.csv'))
 
@@ -125,27 +128,33 @@ def remove_docks(filename, docks_df, distance_docks):
         ais_df_filtered = ais_df[distances > distance_docks]
 
         directory_name = str(file).split("\\")[-2]
+
         docks_removed_directory_child = docks_removed_directory_parent / directory_name
         docks_removed_directory_child.mkdir(parents=True, exist_ok=True)
         ais_df_filtered.to_csv(docks_removed_directory_child / str(file).split("\\")[-1], index=False)
 
         
 
-def main(filename, params):
+def main(filename, params, specific_month):
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
     outer_directory = grandparent_folder / "Data" / "Processing_files"
-    ais_data_docked_removed = outer_directory / "AIS_data_docked_vessels_removed" / filename
+
+    if(specific_month != None):
+        ais_data_docked_removed = outer_directory / "AIS_data_docked_vessels_removed" / filename / specific_month
+    else:
+        ais_data_docked_removed = outer_directory / "AIS_data_docked_vessels_removed" / filename
+
     if not (ais_data_docked_removed.exists()  and any(ais_data_docked_removed.iterdir())):
-        dock_data_path = outer_directory / "Dock_locations" / f"{filename}_docks.csv"
+        dock_data_path = outer_directory / "Dock_locations" / f"{params["filename_dock_locations"]}_docks.csv"
         if not (dock_data_path.exists()):
             print("Dock data not found. Starting processing...")
-            localization_docks(filename, params["db_parameters"])
+            localization_docks(filename, params["filename_dock_locations"], params["db_parameters"], specific_month)
         else:
             print("Dock data already exists. Skipping processing.")
 
         docks_df = pd.read_csv(dock_data_path)
-        remove_docks(filename, docks_df, params["distance_docks"])
+        remove_docks(filename, docks_df, params["distance_docks"], specific_month)
     else:
         print("Docked vessels already removed. Skipping initial filtering.")
 

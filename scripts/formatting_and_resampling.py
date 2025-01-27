@@ -18,19 +18,7 @@ def distance(lon1, lat1, lon2, lat2):
     except:
         return 999999
 
-# def counter(cnt):
-#     global count
-#     if cnt == 1:
-#         count = 1
-
-#     if cnt == -1:
-#         count += 1
-        
-#     return count
-
-def some_algo(df):
-    accMeter = 20
-
+def resampling(df):
     df = df[['mmsi', 'lon', 'lat', 'date_time_utc', 'sog']]
     df.sort_values(by=['mmsi', 'date_time_utc'])
 
@@ -55,7 +43,7 @@ def some_algo(df):
 
 
 
-def main(filename):
+def main(filename, specific_month):
     dirs = []
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
@@ -63,6 +51,9 @@ def main(filename):
 
     # Get list of directories at outer_path
     dirs = [d for d in outer_path.iterdir() if d.is_dir()]
+
+    if specific_month != None:
+        dirs = [d for d in dirs if d.name == specific_month]
 
     AIS_files = []
 
@@ -90,7 +81,7 @@ def main(filename):
             cnt = 0
 
             for chunk in chunks:
-                df_chunk = some_algo(chunk)
+                df_chunk = resampling(chunk)
                 df = pd.concat([df, df_chunk]).reset_index(drop = True)
 
                 cnt += 1
