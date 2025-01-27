@@ -40,16 +40,6 @@ def get_case_param_from_file(case_name, root, filename, run_params):
 
     if not multiple:
         print(path.join(root, case_name))
-
-    # if overwrite:
-    #     start = ' - '
-    #     end = '-60-sec'
-    #     code = case_name[case_name.find(start) + len(start):case_name.rfind(end)]
-    #     param_filename = '.\\para\\Params - ' + code + '.csv'
-    #     import os.path
-    #     from os import path
-    #     if path.exists(param_filename):
-    #         return
     
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
@@ -166,7 +156,7 @@ def get_case_param_from_file(case_name, root, filename, run_params):
 
 
 #################################################################################
-def main(filename, run_params):
+def main(filename, run_params, specific_month):
 
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
@@ -174,7 +164,12 @@ def main(filename, run_params):
 
     paths = [str(d) for d in encounter_dir.iterdir() if d.is_dir()]
 
+    if specific_month != None:
+        paths = [d for d in paths if specific_month in d]
 
+    encounter_count = 0
+
+    total_encounters = sum(len([f for f in files if f.endswith("60-sec.csv")]) for path in paths for _, _, files in os.walk(path))
 
     for root, dirs, files in chain.from_iterable(os.walk(path) for path in paths):
         proc = []
@@ -184,9 +179,8 @@ def main(filename, run_params):
 
         random.shuffle(dirs)
         random.shuffle(files)
-        number_of_files = len(files)
 
-        for count, case_name in enumerate(files):
+        for case_name in files:
             if case_name.endswith("60-sec.csv"):
                 if not multiple:
                     get_case_param_from_file(case_name, root, filename, run_params)
@@ -195,9 +189,11 @@ def main(filename, run_params):
                 proc.append(p)
                 p.start()
 
+                encounter_count += 1
+
                 sys.stdout.flush()
                 sys.stdout.write(
-                    "Working file %s/%s - children working %s        \r" % (count, number_of_files, len(proc)))
+                    "Working encounter %s/%s - children working %s        \r" % (encounter_count, total_encounters, len(proc)))
 
                 while psutil.cpu_percent() > cpu_usage:
                     for ps in proc:

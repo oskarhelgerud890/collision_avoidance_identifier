@@ -7,9 +7,18 @@ import scripts.interpolate_cases_60s as interpolate_cases_60s
 import scripts.generate_ship_data as generate_ship_data
 import scripts.situation_analysis as situation_analysis
 import scripts.post_processing as post_processing
+import scripts.extract_timeseries as extract_timeseries
 
 from time import time
 import yaml
+
+def specific_month_formatting(month):
+    """Function to check if the specific month is in the correct format. If not, the process will run for all months"""
+    if ((len(month) == 6) and (month.isdigit())):
+        return month
+    else:
+        print("WARNING! The specific month is not in the correct format. The process will run for all months. Correct format is YYYYMM")
+        return None
 
 if __name__ == '__main__':
     print("Starting the process")
@@ -23,7 +32,9 @@ if __name__ == '__main__':
             print(exc)
 
     filename = str(params["filename"])
-    specific_month = str(params["specific_month"])
+    if(params["specific_month"] != None):
+        specific_month = specific_month_formatting(str(params["specific_month"]))
+
     
     if(params["run_conditions"]["parquet_to_csv"]):
         start_parquet_to_csv = time()
@@ -35,35 +46,35 @@ if __name__ == '__main__':
     if(params["run_conditions"]["initial_filtering"]):
         start_initial_filtering = time()
         print("Initial Filtering of data")
-        initial_filtering.main(filename, params['initial_filtering'])
+        initial_filtering.main(filename, params['initial_filtering'], specific_month)
         end_initial_filtering = time()
         print(f"Initial Filtering completed in {end_initial_filtering - start_initial_filtering:.2f} seconds")
     
     if(params["run_conditions"]["formatting_and_resampling"]):
         start_formatting_and_resampling = time()
         print("Formatting and Resampling of data")
-        formatting_and_resampling.main(filename)
+        formatting_and_resampling.main(filename, specific_month)
         end_formatting_and_resampling = time()
         print(f"Formatting and Resampling completed in {end_formatting_and_resampling - start_formatting_and_resampling:.2f} seconds")
 
     if(params["run_conditions"]["near_data"]):
         start_near_data = time()
         print("Near Generator")
-        near_data.main(filename, params["near_data"])
+        near_data.main(filename, params["near_data"], specific_month)
         end_near_data = time()
         print(f"Near Generator completed in {end_near_data - start_near_data:.2f} seconds")
     
     if(params["run_conditions"]["get_situations"]):
         start_get_situations = time()
         print("Get Situations")
-        get_situations.main(filename)
+        get_situations.main(filename, specific_month)
         end_get_situations = time()
         print(f"Get Situations completed in {end_get_situations - start_get_situations:.2f} seconds")
 
     if(params["run_conditions"]["interpolate_cases"]):
         start_interpolate_cases_60s = time()
         print("Interpolating Cases")
-        interpolate_cases_60s.main(filename)
+        interpolate_cases_60s.main(filename, specific_month)
         end_interpolate_cases_60s = time()
         print(f"Interpolating Cases completed in {end_interpolate_cases_60s - start_interpolate_cases_60s:.2f} seconds")
 
@@ -77,16 +88,23 @@ if __name__ == '__main__':
     if(params["run_conditions"]["situation_analysis"]):
         start_run_cases = time()
         print("Analyzing situations")
-        situation_analysis.main(filename, params["situation_analysis"])
+        situation_analysis.main(filename, params["situation_analysis"], specific_month)
         end_run_cases = time()
         print(f"Analyzing situations completed in {end_run_cases - start_run_cases:.2f} seconds")
 
     if(params["run_conditions"]["post_processing"]):
         start_post_processing = time()
         print("Post Processing")
-        post_processing.main(filename)
+        post_processing.main(filename, specific_month)
         end_post_processing = time()
         print(f"Post Processing completed in {end_post_processing - start_post_processing:.2f} seconds")
+    
+    # if(params["run_conditions"]["extract_timeseries"]):
+    #     start_extract_timeseries = time()
+    #     print("Extracting Time Series")
+    #     extract_timeseries.main(filename, params["extract_timeseries"], specific_month)
+    #     end_extract_timeseries = time()
+    #     print(f"Extract timeseries completed in {end_extract_timeseries - start_extract_timeseries:.2f} seconds")
 
     end_time = time()
     print(f"Process completed in {end_time - start_time:.2f} seconds")
