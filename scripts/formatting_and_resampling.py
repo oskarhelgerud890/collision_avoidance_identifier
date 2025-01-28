@@ -70,7 +70,7 @@ def main(filename, specific_month):
             if f"posData_{day}.csv" in AIS_files:
                 continue
 
-            chunks = pd.read_csv((outer_path / dir / AIS_file), chunksize=1000000,sep=',',\
+            chunks = pd.read_csv((outer_path / dir / AIS_file), chunksize=1000000,sep=';',\
                     dtype = {'mmsi': 'int32', 'lon': 'float64', 'lat': 'float64', 'sog': 'float16'}, \
                     usecols= ['mmsi','lon', 'lat', 'sog', 'date_time_utc'], \
                     parse_dates=['date_time_utc'])
@@ -86,5 +86,5 @@ def main(filename, specific_month):
 
                 cnt += 1
 
-            df.to_csv(outer_path / dir / f"posData_{day}.csv", sep = ",")
+            df.to_csv(outer_path / dir / f"posData_{day}.csv", sep = ";")
             del df

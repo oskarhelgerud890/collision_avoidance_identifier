@@ -40,7 +40,7 @@ def main(filename, specific_month):
                 interpolated_case_path = encounter_dir / month_dir_name / day_dir_name / f'{case_name[:-4]}-60-sec.csv'
                 if not interpolated_case_path.exists():
                     case_names.append(case_name)
-                    df = pd.read_csv(case, sep = ',')
+                    df = pd.read_csv(case, sep = ';')
                     dfs.append(df)
             
 
@@ -80,7 +80,7 @@ def main(filename, specific_month):
                         interpolated_df.rename(columns={'index': 'date_time_utc'}, inplace=True)
                         interpolated_df['mmsi'] = m
                         interpolated_df['source'] = split_df.iloc[0]['data_source']
-                        interpolated_df['nav_status'] = split_df.iloc[0]['status']
+                        interpolated_df['nav_status'] = split_df.iloc[0]['nav_status']
                         
                                         # Set values to 0 if no data exists before the first or after the last timestamp
                         first_timestamp = unaltered_timestamps.min()
@@ -101,7 +101,7 @@ def main(filename, specific_month):
                         # Append to final list
                         interpolated_dfs.append(interpolated_df)
                 final_df = pd.concat(interpolated_dfs, ignore_index=True)
-                final_df.to_csv(encounter_dir / month_dir_name / day_dir_name / f'{case_names[i][:-4]}-60-sec.csv', index=False)
+                final_df.to_csv(encounter_dir / month_dir_name / day_dir_name / f'{case_names[i][:-4]}-60-sec.csv', index=False, sep=";")
             
         
         

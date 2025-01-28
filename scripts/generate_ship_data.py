@@ -16,7 +16,7 @@ def main(filename):
 
         
         def read_and_filter(file):
-            return pd.read_csv(file, usecols=['date_time_utc','mmsi','imo','ship_name','callsign','length','draught','ship_type'], chunksize=10000)  # Use chunk processing
+            return pd.read_csv(file, usecols=['date_time_utc','mmsi','imo','ship_name','callsign','length','draught','ship_type'], chunksize=10000, sep=";")  # Use chunk processing
 
         combined_iter = (
             chunk for file in files for chunk in read_and_filter(file)
@@ -58,6 +58,6 @@ def main(filename):
 
             del ship
         ship_info_df = pd.DataFrame(ship_info_rows)
-        ship_info_df.to_csv(ship_info_path, index=False, sep=',')
+        ship_info_df.to_csv(ship_info_path, index=False, sep=';')
     else:
         print(f"Ship info file already exists for {filename}")

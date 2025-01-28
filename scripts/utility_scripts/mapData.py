@@ -33,14 +33,14 @@ class MapData:
                 
                 if np.remainder(i, 4) == 0:
                     #print("Boat nr:", (i+1), "/", len(mm), " done:", name, "time: ", time.time() - tim)
-                    new_nr.to_csv(name+f"\\nearData_{end}.csv", sep = ",")
+                    new_nr.to_csv(name+f"\\nearData_{end}.csv", sep = ";")
             # print("Done nearData: ", end, ", time:", round((time.time()-tim), 2), "sec")
             # print(f"Done nearData: {end}, time: {round((time.time()-tim), 2)} sec\r")
 
 
     class Utc:
         def __init__(self, name, generate = False):
-            self.df = pd.read_csv(name, sep = ",", dtype = {'path': 'int32', \
+            self.df = pd.read_csv(name, sep = ";", dtype = {'path': 'int32', \
                     'message_nr': 'int8', 'lon': 'float64', 'lat': 'float64', 'sog': 'float16', \
                     'cog': 'float16', 'true_heading': 'int16', 'nav_status': 'int8'}, \
                     parse_dates = ['date_time_utc']) 
@@ -69,7 +69,7 @@ class MapData:
         
         def saveToCsv(self):
             print('Saving shipData.csv')
-            self.df.to_csv(self.file, sep = ",")
+            self.df.to_csv(self.file, sep = ";")
     
 
         def setData(self, df):
@@ -369,7 +369,7 @@ class MapData:
 
     class NearData:
         def __init__(self, name):
-            nr = pd.read_csv(name, sep = ",")
+            nr = pd.read_csv(name, sep = ";")
 
             nr.drop(nr.columns[nr.columns.str.contains('unnamed',case = False)],axis = 1, inplace = True)
             all_col = nr.columns.to_list()

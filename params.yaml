@@ -17,13 +17,14 @@ run_conditions:
 
 # Run paramters for the initial filtering step:
 initial_filtering:
+ filename_dock_locations: "MossHorten2022_example" # Full filename is: filename_dock_locations + "_docks.csv"
  db_parameters:            # DBScan parameters
   initial:
    eps: 50
    min_pts: 100
   docks:
-   eps: 50
-   min_pts: 1
+   eps: 100
+   min_pts: 10
  distance_docks: 1000
 
 near_data:
@@ -38,6 +39,6 @@ situation_analysis:
  epsilon_speed: 2.5         # Detectable speed change (used in maneuver detection)
  alpha_critical_13: 45.0    # Angle defining an overtaking situation
  alpha_critical_14: 20.0    # Angle defining a head-on situation
- alpha_critical_15: 10.0   # Angle used in definition of crossing situation
+ alpha_critical_15: 10.0    # Angle used in definition of crossing situation
  phi_OT_min: 112.5          # Minimum relative bearing defining an overtaking encounter
  phi_OT_max: 247.5          # Maximum relative bearing defining an overtaking encounter

@@ -1015,11 +1015,11 @@ class AutoVerification:
         '''
         :param AIS_path, ship_path: Paths to AIS-data/ship_info-data
         '''
-        ais_df = pd.read_csv(ais_path, sep=',', dtype={'mmsi': 'uint32', 'sog': 'float16', \
+        ais_df = pd.read_csv(ais_path, sep=';', dtype={'mmsi': 'uint32', 'sog': 'float16', \
                                                        'cog': 'float16'}, \
                              parse_dates=['date_time_utc'], infer_datetime_format=True, na_values='')
         if len(ship_path) != 0:
-            ship_df = pd.read_csv(ship_path, sep=',', \
+            ship_df = pd.read_csv(ship_path, sep=';', \
                                   parse_dates=['date_min', 'date_max'], infer_datetime_format=True)
             # ship_df = pd.read_csv(ship_path, sep = ';', dtype = {'mmsi': 'uint32', \
             #            'length': 'int16', 'draught': 'int16', 'type': 'float16'}, \

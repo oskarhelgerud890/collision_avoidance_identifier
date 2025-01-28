@@ -60,7 +60,7 @@ def lookForEncByNearTime(df, mmsi1, mmsi2, dis_range, date_nearest, res_sec=5*60
 
 class NearData:
     def __init__(self, folder_name, near_name):
-        self.nr = pd.read_csv(near_name, delimiter=',', low_memory = False)
+        self.nr = pd.read_csv(near_name, delimiter=';', low_memory = False)
         self.nr.drop(self.nr.columns[self.nr.columns.str.contains('unnamed',case = False)],axis = 1, inplace = True)
         self.all_col = self.nr.columns.to_list()
         self.all_col.reverse()
@@ -219,8 +219,8 @@ class NearData:
 
         df_info = pd.DataFrame([data_array], columns = columns_array) 
 
-        df.to_csv(str(fileName + '.csv'), sep = ',', index = False)
-        df_info.to_csv(str(fileName + '_info' + '.csv'), sep = ',', index = False)
+        df.to_csv(str(fileName + '.csv'), sep = ';', index = False)
+        df_info.to_csv(str(fileName + '_info' + '.csv'), sep = ';', index = False)
         self.encs = pd.concat([self.encs, df_info], ignore_index= True).reset_index(drop = True)
 
 
@@ -239,7 +239,7 @@ class NearData:
 def processTimespan(folder, AIS_name, near_name):
     nr = NearData(folder, near_name)
 
-    df = pd.read_csv(AIS_name, sep = ',', dtype = {'source': 'category', \
+    df = pd.read_csv(AIS_name, sep = ';', dtype = {'source': 'category', \
             'message_nr': 'int8', 'lon': 'float64', 'lat': 'float64', 'sog': 'float16', \
             'cog': 'float16', 'true_heading': 'int16', 'nav_status': 'int8'}, \
             parse_dates = ['date_time_utc']) 

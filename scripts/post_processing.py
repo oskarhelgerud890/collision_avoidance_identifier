@@ -22,7 +22,7 @@ def sort_cases(files):
 
     for params in files:
         try:
-            df = pd.read_csv(params, sep=',', encoding='utf-8')
+            df = pd.read_csv(params, sep=';', encoding='utf-8')
         except:
             continue
         if(len(df) < 1):
@@ -96,7 +96,7 @@ def save_file(df, output_path, filename):
         output_path = output_path / f"{filename}.csv"
         if output_path.exists():
             output_path.unlink()
-        df.to_csv(output_path, sep=',', encoding='utf-8', index=False)
+        df.to_csv(output_path, sep=';', encoding='utf-8', index=False)
         print(f"{filename} cases found: {len(df)}")
 
 

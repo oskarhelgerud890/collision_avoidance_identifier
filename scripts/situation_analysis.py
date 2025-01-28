@@ -151,7 +151,7 @@ def get_case_param_from_file(case_name, root, filename, run_params):
     start = ' - '
     end = '-60-sec'
     code = case_name[case_name.find(start) + len(start):case_name.rfind(end)]
-    data_bank.to_csv(output_path / f'Params - {code}.csv', sep=',', index=False)
+    data_bank.to_csv(output_path / f'Params - {code}.csv', sep=';', index=False)
     del data_bank
 
 
