@@ -34,6 +34,8 @@ if __name__ == '__main__':
     filename = str(params["filename"])
     if(params["specific_month"] != None):
         specific_month = specific_month_formatting(str(params["specific_month"]))
+    else:
+        specific_month = None
 
     
     if(params["run_conditions"]["parquet_to_csv"]):
