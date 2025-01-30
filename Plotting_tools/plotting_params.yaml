@@ -1,0 +1,16 @@
+filename: MossHorten2022_2
+filename_dock_locations: "MossHorten2022_example"
+
+# Chose which steps to run. True means run the step, False means skip it.
+run_conditions:
+ plot_docks:                False
+ plot_case:                 False
+ plot_encounter_set:        True
+
+plot_case:
+ case_name: LDU68
+ fullscreen: False  # True or False
+
+plot_encounter_set:
+ encounter_type: CRSO # HO, CRSO, CRGW, OTSO, OTGW
+ fullscreen: False  # True or False
