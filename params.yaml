@@ -14,6 +14,7 @@ run_conditions:
  generate_ship_data:        True
  situation_analysis:        True
  post_processing:           True
+ extract_timeseries:        True
 
 # Run paramters for the initial filtering step:
 initial_filtering:
@@ -42,3 +43,6 @@ situation_analysis:
  alpha_critical_15: 10.0    # Angle used in definition of crossing situation
  phi_OT_min: 112.5          # Minimum relative bearing defining an overtaking encounter
  phi_OT_max: 247.5          # Maximum relative bearing defining an overtaking encounter
+
+extract_timeseries:
+ interpolated_samples: True # If true 1-min synchronized interpolated samples will be extracted, if false only the original samples will be extracted (more data points, but asynchronized)

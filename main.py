@@ -101,12 +101,12 @@ if __name__ == '__main__':
         end_post_processing = time()
         print(f"Post Processing completed in {end_post_processing - start_post_processing:.2f} seconds")
     
-    # if(params["run_conditions"]["extract_timeseries"]):
-    #     start_extract_timeseries = time()
-    #     print("Extracting Time Series")
-    #     extract_timeseries.main(filename, params["extract_timeseries"], specific_month)
-    #     end_extract_timeseries = time()
-    #     print(f"Extract timeseries completed in {end_extract_timeseries - start_extract_timeseries:.2f} seconds")
+    if(params["run_conditions"]["extract_timeseries"]):
+        start_extract_timeseries = time()
+        print("Extracting Time Series")
+        extract_timeseries.main(filename, params["extract_timeseries"], specific_month)
+        end_extract_timeseries = time()
+        print(f"Extract timeseries completed in {end_extract_timeseries - start_extract_timeseries:.2f} seconds")
 
     end_time = time()
     print(f"Process completed in {end_time - start_time:.2f} seconds")
