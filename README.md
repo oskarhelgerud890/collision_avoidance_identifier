@@ -1,5 +1,10 @@
 # Preprocessing of AIS-data to extract COLREG-relevant encounters
-This preprocessing procedure extracts COLREG relevant situations from AIS data. The situations being extracted is identified head-on (HO), crossing (CR) and overtaking (OT)
+This preprocessing procedure extracts COLREG relevant situations from AIS data. The situations being extracted is identified head-on (HO), crossing (CR) and overtaking (OT) situations. The algorithms used to identify encounters is mainly developed by Olav Vassbotn, which is documented in his master thesis [*Analysis of ship collision risk encounters and COLREG behaviours using machine learning and AIS data*](https://ntnuopen.ntnu.no/ntnu-xmlui/handle/11250/2996836), and Inger B. Hagen, which is documented in the report [*Safety and COLREG evaluation for marine collision avoidance algorithms*](https://www.sciencedirect.com/science/article/pii/S0029801823023752).
+
+### Data flow
+
+![Dataflow in preprocessing procedure](/images/Git_README_fig.svg)
+
 
 ## Workflow:
 1. Put the AIS data in the data folder
@@ -12,24 +17,45 @@ This preprocessing procedure extracts COLREG relevant situations from AIS data. 
 2. Configure the parameters of the test in the [parameter file](/params.yaml/)
 3. Run the preprocessing procedure by running [main.py](/main.py/) (this step could take hours if the amount of data is big)
 4. After the preprocessing procedure is finished the files containing the identified encounters could be found in the [Output_data folder](/Data/Output_data/)
-### Configuration of preprocessing
-To optimize the performance of the preprocessing, tuning should be considered. The most important steps to tune is the parameters in the initial filtering and run cases
-where potential docking locations are found, and all AIS data within 1km from these docks is removed.
 
-### Data flow
+### Configuration and tuning of preprocessing
+When running the preprocessing procedure you can either run it for 1 year of data, or for a specific month. This is chosen in the [parameter file](/params.yaml/) with the parameter *specific_month*. If only certain days are of interest this could be done by only including the parquet files associated with those days in the [AIS data parquet directory](/Data/AIS_data_parquet/)
 
-### Troubleshooting
+To optimize the performance of the preprocessing, tuning should be considered. The most important steps to tune is the parameters in *initial filtering* and *situation analysis*:
 
- - If near generator is remarkably slow, check to see if all docks in the area is captured.
+For the initial filtering proper tuning of the DBScan parameters is crucial to get an accurate localization of docking sites (there are a lot of resources about tuning DBScan, such as [this site](https://www.restack.io/p/hyperparameter-tuning-answer-dbscan-cat-ai)). Small amounts of data could result in bad localization of docks, therefore it is advised to use a large amount of AIS data at this step (~ 1 year). Position of docks could also be set/modified manually by creating/modifying a csv file in the same format as the [example file](/Data/Processing_files/Dock_locations/MossHorten2022_example_docks.csv).
 
 
-### Structure of the Data folder
+For Situation analysis the thresholds of HO, CR and OT, found in the [parameter file](/params.yaml/), should be set to catch appropriate encounters in the area. These parameters is described in the report [*Safety and COLREG evaluation for marine collision avoidance algorithms*](https://www.sciencedirect.com/science/article/pii/S0029801823023752) by Inger B. Hagen et al.
+
+## Dependencies
+The dependencies can be found in [requirements.txt](/requirements.txt). These can be installed by cloning the repository and running `pip install .`
+ at [collision_avoidance_identifier root](/).
+
+## Plotting tools
+Some [plotting tools](/Plotting_tools/) is also provided, but only work for AIS data in norwegian waters, as geo-data is used to plot the shoreline. 
+The plotting tools can be used to: 
+ - Plot docks: Plots the identified docks and the are where AIS data is being removed from the analysis.
+ - Plot case: Plots an animation of a case identified in *get situations*. The case files can be found at the [encounter directory](/Data/Processing_files/Encounters/).
+ - Plot encounter set: Plots encounters identified as HO, CRGW, CRSO, OTGW or OTSO from *situation analysis*. The set of cases can be found at the [identified encounters directory]()
+#### Workflow of plotting tools:
+1. Configure the parameters in the [plotting parameter file](/Plotting_tools/plotting_params.yaml/)
+2. Run [main_plotting.py](/Plotting_tools/main_plotting.py/)
+
+
+## Troubleshooting
+ - If near generator is remarkably slow, check to see if all docks in the area is captured. This can be checked by manual inspection using the plotting tool for docks. 
+
+
+## Structure of the Data folder
 **NB!** The original structure of the data-folder should not be altered, as the paths are being used in the scripts. The original file structure is:
 ```bash
 ├── Data
 │   ├── AIS_data						
 │   ├── AIS_data_parquet
 │   ├── Output_data
+│   │   ├── Encounter_timeseries
+│   │   ├── Identified_encounters
 │   ├── Processing_files
 │   │   ├── AIS_data_docked_vessels_removed
 │   │   ├── Analyzed_encounters
@@ -38,12 +64,3 @@ where potential docking locations are found, and all AIS data within 1km from th
 │   │   ├── Ship_info
 ```
   
-  
-
-###
-
-  
-
-###
-
-### Sources:
