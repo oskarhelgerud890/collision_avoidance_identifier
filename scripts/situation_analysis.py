@@ -112,7 +112,7 @@ def get_case_param_from_file(case_name, root, filename, run_params):
                     plot = True
 
                 for start, stop in zip(end_pt_indices[0::2], end_pt_indices[1::2]):
-                    if stop - start < 5:
+                    if stop - start < 3:
                         continue
                     sit_params = AV.constructParams(vessel, obst, start + 1, stop + 1)
 
@@ -181,6 +181,7 @@ def main(filename, run_params, specific_month):
         random.shuffle(files)
 
         for case_name in files:
+            # if case_name.endswith("60-sec.csv") and ("BWO1P" in case_name): # TODO remove last condition
             if case_name.endswith("60-sec.csv"):
                 if not multiple:
                     get_case_param_from_file(case_name, root, filename, run_params)
