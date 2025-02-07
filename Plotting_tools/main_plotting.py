@@ -33,7 +33,7 @@ if __name__ == "__main__":
         print("Plotting case")
         if((case_formatting(params["plot_case"]["case_name"]))):
             case_name = str(params["plot_case"]["case_name"])
-            animate_60s_case.main(params["filename"], case_name, params["plot_encounter_set"]["fullscreen"])
+            animate_60s_case.main(params["filename"], case_name, fullscreen = params["plot_case"]["fullscreen"])
         else:
             print("Case parameter not formatted correctly")
 
