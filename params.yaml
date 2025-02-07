@@ -1,7 +1,7 @@
 filename: MossHorten2022_example
 
 # This parameter is optional. If not provided, all months will be processed:
-specific_month:  # Format: YYYYMM eg. 202201 for January 2022
+specific_month: 202202 # Format: YYYYMM eg. 202201 for January 2022
 
 # Chose which steps to run. True means run the step, False means skip it.
 run_conditions:
@@ -29,18 +29,16 @@ initial_filtering:
  distance_docks: 1000
 
 near_data:
- max_dcpa: 2000             # Maximum DCPA for near data
+ max_dcpa: 1000             # Maximum DCPA for near data
 
 
 situation_analysis:
- r_colregs_2_max: 5000      # Maximum range for COLREGS stage 2
- r_colregs_3_max: 3000      # Maximum range for COLREGS stage 3
- r_colregs_4_max: 400       # Maximum range for COLREGS stage 4
+ r_colregs_2_max: 5000      # Maximum range for COLREGS stage 2 (maximum distance between vessels to be considered to be in an encounter)
  epsilon_course: 10         # Detectable course change (used in maneuver detection)
  epsilon_speed: 2.5         # Detectable speed change (used in maneuver detection)
- alpha_critical_13: 45.0    # Angle defining an overtaking situation
- alpha_critical_14: 20.0    # Angle defining a head-on situation
- alpha_critical_15: 10.0    # Angle used in definition of crossing situation
+ alpha_critical_13: 40.0    # Angle defining an overtaking situation
+ alpha_critical_14: 18.0    # Angle defining a head-on situation
+ alpha_critical_15: -10.0   # Angle used in definition of crossing situation
  phi_OT_min: 112.5          # Minimum relative bearing defining an overtaking encounter
  phi_OT_max: 247.5          # Maximum relative bearing defining an overtaking encounter
 
