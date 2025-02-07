@@ -281,8 +281,10 @@ class AutoVerification:
         if vessel.not_moving == True:
             return self.situation_matrix[vessel.id, obst.id, i]
 
-        if self.ranges[vessel.id, obst.id, i] > 15000 \
-                or vessel.speed[i] < 0.1:
+        # TODO Check if this is correct
+        if self.ranges[vessel.id, obst.id, i] > self.r_colregs[0] \
+                or vessel.speed[i] < 0.1 \
+                or obst.speed[i] < 0.01:
             # No applicable rules at current time
             self.situation_matrix[vessel.id, obst.id, i] = self.NAR
             return self.situation_matrix[vessel.id, obst.id, i]
@@ -292,7 +294,7 @@ class AutoVerification:
             # Own-ship is being overtaken by obstacle j and is the stand on vessel.
             self.situation_matrix[vessel.id, obst.id, i] = self.OTSO
 
-        elif (self.phi_OT_min < alpha_360 < self.phi_OT_max) \
+        elif (self.phi_OT_min < alpha_360) and (alpha_360 < self.phi_OT_max) \
                 and (abs(beta_180) < self.alpha_crit_13) and (vessel.speed[i] > obst.speed[i] + 0.2):
             # Own-ship is overtaking obstacle j and is the give way vessel.
             self.situation_matrix[vessel.id, obst.id, i] = self.OTGW
@@ -301,11 +303,11 @@ class AutoVerification:
             # Head on situation
             self.situation_matrix[vessel.id, obst.id, i] = self.HO
 
-        elif (alpha_360 < self.phi_OT_min) and (beta_180 > -self.phi_OT_min) and (beta_180 < self.alpha_crit_15):
+        elif (beta < self.phi_OT_min) and (alpha > -self.phi_OT_min) and (alpha < self.alpha_crit_15):
             # Crossing situation, own-ship is give-way vessel
             self.situation_matrix[vessel.id, obst.id, i] = self.CRGW
 
-        elif (beta < self.phi_OT_min) and (alpha > -self.phi_OT_min) and (alpha < self.alpha_crit_15):
+        elif (alpha_360 < self.phi_OT_min) and (beta_180 > -self.phi_OT_min) and (beta_180 < self.alpha_crit_15):
             # Crossing situation, own-ship is stand-on vessel
             self.situation_matrix[vessel.id, obst.id, i] = self.CRSO
 
@@ -921,7 +923,6 @@ class AutoVerification:
         r_cpa = self.ranges[vessel.id, obst.id, self.cpa_idx[vessel.id, obst.id]]
 
         if r_cpa <= 50:
-            print("Any takers?")
             return None
 
         lon_maneuver = vessel.stateLonLat[0, maneuver_idx_own]
@@ -1008,7 +1009,10 @@ class AutoVerification:
                             start_idx,
                             stop_idx,
                             own_COG_cpa,
-                            obst_COG_cpa)
+                            obst_COG_cpa,
+                            self.alpha[vessel.id, obst.id, start_idx:stop_idx+1],
+                            self.beta_180[vessel.id, obst.id, start_idx:stop_idx+1],
+                            )
         return params
 
     def read_AIS(self, ais_path, ship_path):
@@ -1493,3 +1497,5 @@ class Parameters:
     stop_idx: int
     own_COG_cpa: float
     obst_COG_cpa: float
+    alpha_list: list
+    beta_list: list
