@@ -62,7 +62,7 @@ def split_df_by_date(df):
 
 def main(filename, specific_month):
     # Specify the path to your .snappy.parquet file
-    # TODO Should add check if data exists
+    files_converted_or_exists = False
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
 
@@ -91,6 +91,7 @@ def main(filename, specific_month):
                 dataFrames[csv_filename] = pd.concat([dataFrames[csv_filename], df])
                 dataFrames[csv_filename] = dataFrames[csv_filename].reset_index(drop = True)
                 dataFrames[csv_filename] = dataFrames[csv_filename].sort_values(by = "date_time_utc")
+            files_converted_or_exists = True
 
         AIS_dir = grandparent_folder / "Data" / "AIS_data" / filename
         AIS_dir.mkdir(parents=True, exist_ok=True)
@@ -105,4 +106,6 @@ def main(filename, specific_month):
                 daily_filename = f"{date}.csv"
                 daily_df.to_csv(AIS_data_child / daily_filename, index=False, sep=";")
     else:
+        files_converted_or_exists = True
         print(f"CSV-data already exists for {filename}. Skipping conversion from parquet to csv.")
+    return files_converted_or_exists

@@ -41,8 +41,11 @@ if __name__ == '__main__':
     if(params["run_conditions"]["parquet_to_csv"]):
         start_parquet_to_csv = time()
         print("Conversion of parquet to csv")
-        parquet_to_csv.main(filename, specific_month)
-        end_parquet_to_csv = time()
+        if(parquet_to_csv.main(filename, specific_month)):
+            end_parquet_to_csv = time()
+        else:
+            print("Error. No Parquet files found. Exiting process")
+            exit()
         print(f"Parquet to CSV completed in {end_parquet_to_csv - start_parquet_to_csv:.2f} seconds")
     
     if(params["run_conditions"]["initial_filtering"]):
