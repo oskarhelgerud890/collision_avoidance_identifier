@@ -7,7 +7,7 @@ def extract_encounter_files(path):
 def main(filename, params, specific_month):
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
-    output_path = grandparent_folder / "Data" / "Output_data" / filename / "Identified_encounters"
+    output_path = grandparent_folder / "Data" / "Output_data" / "Identified_encounters" / filename
 
     output_files = list(output_path.glob('*'))
 
@@ -53,7 +53,13 @@ def main(filename, params, specific_month):
             encounter_YYYYMMDD = row["date_cpa"].strftime("%Y-%m-%d")
             
             if(params["interpolated_samples"]):
-                encounter_timeseries = pd.concat([ownship_df.iloc[start_idx:stop_idx+1], obstship_df.iloc[start_idx:stop_idx+1]])
+                ownship_df_encounter = ownship_df.iloc[start_idx:stop_idx+1]
+                obstship_df_encounter = obstship_df.iloc[start_idx:stop_idx+1]
+                ownship_df_encounter['alpha_angle'] = [float(x) for x in row['alpha_list'].strip("[]").split()]
+                obstship_df_encounter['alpha_angle'] = [float(x) for x in row['alpha_list'].strip("[]").split()]
+                ownship_df_encounter['beta_angle'] = [float(x) for x in row['beta_list'].strip("[]").split()]
+                obstship_df_encounter['beta_angle'] = [float(x) for x in row['beta_list'].strip("[]").split()]
+                encounter_timeseries = pd.concat([ownship_df_encounter, obstship_df_encounter])
             else:
 
                 ais_file = next((ais_file for ais_file in ais_files if encounter_YYYYMMDD in ais_file.name), None)
@@ -68,7 +74,7 @@ def main(filename, params, specific_month):
             
             encounter_YYYYMM = row["date_cpa"].strftime("%Y%m")
             encounter_filename = f"{encounter_type}_{case_}_{ownship_mmsi}_{obstship_mmsi}.csv"
-            output_file = grandparent_folder / "Data" / "Output_data" / filename / "Encounter_timeseries" / encounter_YYYYMM / encounter_type / encounter_filename
+            output_file = grandparent_folder / "Data" / "Output_data" / "Encounter_timeseries" / filename / encounter_YYYYMM / encounter_type / encounter_filename
             encounter_YYYY = row["date_cpa"].strftime("%Y")
             output_file.parent.mkdir(parents=True, exist_ok=True)
             encounter_timeseries.to_csv(output_file, sep=';', index=False)

@@ -28,6 +28,8 @@ def sort_cases(files):
         if(len(df) < 1):
             continue
         for index, row in df.iterrows():
+            if(row["single_COLREG_type"] == False):
+                continue
             if (row["COLREG"] == HO):
                 cases["HO"].append(row)
             elif (row["COLREG"] == CRGW):
@@ -44,6 +46,7 @@ def sort_cases(files):
     CRSO_df = pd.DataFrame(cases["CRSO"])
     OTGW_df = pd.DataFrame(cases["OTGW"])
     OTSO_df = pd.DataFrame(cases["OTSO"])
+
 
     HO_df.reset_index(drop=True, inplace=True)
     CRGW_df.reset_index(drop=True, inplace=True)
@@ -113,7 +116,7 @@ def main(filename, specific_month):
         specific_month_MM = specific_month[4:]
         files = [f for f in files if ((f.name.split(" ")[2][:2] == specific_month_MM) and (f.name.split(" ")[2][-5:-1] == specific_month_YYYY))]
 
-    output_path = grandparent_folder / "Data" / "Output_data" / filename / "Identified_encounters"
+    output_path = grandparent_folder / "Data" / "Output_data" / "Identified_encounters" / filename
 
     if not output_path.exists():
         output_path.mkdir(parents=True, exist_ok=True)

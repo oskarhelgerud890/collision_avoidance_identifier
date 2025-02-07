@@ -4,7 +4,7 @@ from pathlib import Path
 
 def main(filename, encounter_type, fullscreen):
     root_path = ((Path(__file__).resolve().parent).parent).parent
-    output_path = root_path / "Data" / "Output_data" / filename / "Identified_encounters" / f"{encounter_type}.csv"
+    output_path = root_path / "Data" / "Output_data" / "Identified_encounters" / filename / f"{encounter_type}.csv"
 
     if not output_path.exists():
         print(f"No {encounter_type} cases found for {filename}")
