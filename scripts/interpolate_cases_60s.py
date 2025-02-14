@@ -76,10 +76,10 @@ def main(filename, specific_month):
 
                         # Set SOG and COG to 0 if no data exists before the first or after the last timestamp
                         interpolated_df.loc[~interpolated_df['date_time_utc'].isin(unaltered_timestamps) & 
-                                            (interpolated_df['date_time_utc'] > last_timestamp), ['sog', 'cog']] = 0.0
+                                            (interpolated_df['date_time_utc'] > last_timestamp), ['sog']] = 0.0
                         
                         interpolated_df.loc[~interpolated_df['date_time_utc'].isin(unaltered_timestamps) & 
-                                            (interpolated_df['date_time_utc'] < first_timestamp), ['sog', 'cog']] = 0.0
+                                            (interpolated_df['date_time_utc'] < first_timestamp), ['sog']] = 0.0
                         
                         # Append to final list
                         interpolated_dfs.append(interpolated_df)
