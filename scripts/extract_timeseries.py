@@ -59,6 +59,8 @@ def main(filename, params, specific_month):
                 obstship_df_encounter['alpha_angle'] = [float(x) for x in row['alpha_list'].strip("[]").split()]
                 ownship_df_encounter['beta_angle'] = [float(x) for x in row['beta_list'].strip("[]").split()]
                 obstship_df_encounter['beta_angle'] = [float(x) for x in row['beta_list'].strip("[]").split()]
+                ownship_df_encounter['ownship'] = True
+                obstship_df_encounter['ownship'] = False
                 encounter_timeseries = pd.concat([ownship_df_encounter, obstship_df_encounter])
             else:
 
@@ -70,6 +72,8 @@ def main(filename, params, specific_month):
 
                 own_encounter_timeseries = ownship_ais_df.loc[(ownship_ais_df['date_time_utc'] >= encounter_start_time) & (ownship_ais_df['date_time_utc'] <= encounter_end_time)]
                 obst_encounter_timeseries = obstship_ais_df.loc[(obstship_ais_df['date_time_utc'] >= encounter_start_time) & (obstship_ais_df['date_time_utc'] <= encounter_end_time)]
+                own_encounter_timeseries['ownship'] = True
+                obst_encounter_timeseries['ownship'] = False
                 encounter_timeseries = pd.concat([own_encounter_timeseries, obst_encounter_timeseries])
             
             encounter_YYYYMM = row["date_cpa"].strftime("%Y%m")
