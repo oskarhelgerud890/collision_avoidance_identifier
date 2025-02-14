@@ -1012,6 +1012,12 @@ class AutoVerification:
                             obst_COG_cpa,
                             self.alpha[vessel.id, obst.id, start_idx:stop_idx+1],
                             self.beta_180[vessel.id, obst.id, start_idx:stop_idx+1],
+                            vessel.stateLonLat[0, cpa_idx],
+                            vessel.stateLonLat[1, cpa_idx],
+                            obst.stateLonLat[0, cpa_idx],
+                            obst.stateLonLat[1, cpa_idx],
+                            vessel.maneuver_detect_idx if(maneuver_made_own) else [],
+                            obst.maneuver_detect_idx if(maneuver_made_obst) else [],
                             )
         return params
 
@@ -1194,10 +1200,10 @@ class AutoVerification:
         ax1.set_title('Trajectories')
         ax1.set_xlabel('East')
         ax1.set_ylabel('North')
-        x_min = 9.0 * 10 ** 9 if not self.using_coastline else 90
-        x_max = -9.0 * 10 ** 9 if not self.using_coastline else 0
-        y_min = x_min if not self.using_coastline else 90
-        y_max = x_max if not self.using_coastline else 0
+        x_min = 9.0 * 10 ** 9# if not self.using_coastline else 90
+        x_max = -9.0 * 10 ** 9# if not self.using_coastline else 0
+        y_min = x_min# if not self.using_coastline else 90
+        y_max = x_max# if not self.using_coastline else 0
 
         colors = cm.rainbow(np.linspace(0, 1, self.n_vessels))
         for vessel in self.vessels:
@@ -1499,3 +1505,9 @@ class Parameters:
     obst_COG_cpa: float
     alpha_list: list
     beta_list: list
+    own_cpa_lon: float
+    own_cpa_lat: float
+    obst_cpa_lon: float
+    obst_cpa_lat: float
+    own_maneuver_list: list
+    obst_maneuver_list: list
