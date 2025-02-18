@@ -1,5 +1,7 @@
 # Preprocessing of AIS-data to extract COLREG-relevant encounters
 This preprocessing procedure extracts COLREG relevant situations from AIS data. The situations being extracted is identified head-on (HO), crossing (CR) and overtaking (OT) situations. The algorithms used to identify encounters is mainly developed by Olav Vassbotn, which is documented in his master thesis [*Analysis of ship collision risk encounters and COLREG behaviours using machine learning and AIS data*](https://ntnuopen.ntnu.no/ntnu-xmlui/handle/11250/2996836), and Inger B. Hagen, which is documented in the report [*Safety and COLREG evaluation for marine collision avoidance algorithms*](https://www.sciencedirect.com/science/article/pii/S0029801823023752).
+The formulae defining the different encounter situations were pruposed by Kyle Woerner et al. in the report [*Quantifying protocol evaluation for autonomous collision avoidance*](https://link.springer.com/article/10.1007/s10514-018-9765-y).
+
 
 ### Data flow
 
@@ -44,7 +46,17 @@ The plotting tools can be used to:
 
 
 ## Troubleshooting
+ - If a step fails, or there is suspicion that a step in the preprocessing procedure has failed it is recommended to delete the files generated 
  - If near generator is remarkably slow, check to see if all docks in the area is captured. This can be checked by manual inspection using the plotting tool for docks. 
+	- An typical error is that the user forgets to alter the filename_dock_locations parameter, which could result in no stationary vessels being removed from the processed data.
+
+## Tips for Running  
+
+- When downloading AIS data from the [Kystverkets Historical AIS Data Database](https://hais.kystverket.no/), it is recommended to use Microsoft Edge as the browser. This recommendation comes from the service provider due to known issues with downloads when using Firefox or Chrome. Users have reported encountering these issues, including personal experiences of such difficulties.  
+
+- Before executing the full preprocessing procedure, it is advisable to first run only the *parquet_to_csv* and *initial_filtering* steps. These steps can be configured in the [parameters file](/params.yaml). After this initial run, use the [plotting tool](/Plotting_tools/main_plotting.py), *plot_docks*, to verify that the identified docking sites are logically positioned. In this context, a docking site could be a harbor, fish farm, ferry terminal, or similar location.  
+
+- If the identified docking sites appear incorrect or misplaced, delete the generated docking files located in [/Data/Processing_files/Dock_locations/]. This includes both the *filename*_docks.csv and *filename*_initial.csv files. Once the docking site identification is satisfactory, the complete preprocessing procedure can then be executed.  
 
 
 ## Structure of the Data folder
@@ -63,4 +75,12 @@ The plotting tools can be used to:
 │   │   ├── Encounters
 │   │   ├── Ship_info
 ```
+
+## Citation
+
+If referencing this work, please cite:
+
+> **Staurnes, Tor H. (2024).** *Machine Learning Using AIS Data to Characterize
+Safe Navigation Behavior in Collision-Risk
+Scenarios at Sea*. TTK4551 Specialization Project, NTNU.
   
