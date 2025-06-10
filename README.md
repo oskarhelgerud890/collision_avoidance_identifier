@@ -80,7 +80,17 @@ The plotting tools can be used to:
 
 If referencing this work, please cite:
 
-> **Staurnes, Tor H. (2024).** *Machine Learning Using AIS Data to Characterize
-Safe Navigation Behavior in Collision-Risk
-Scenarios at Sea*. TTK4551 Specialization Project, NTNU.
+> **Staurnes, Tor H. (2025).** *Data-Driven Prediction of Maritime Vessel Behavior in Collision Avoidance Scenarios Using AIS Data and Deep Learning*. Master thesis, NTNU.
   
+BibTeX citation:
+```
+@Article{MasterThesisStaurnes,
+   author = {Staurnes, Tor H.},
+   school = {NTNU, Norwegian University of Science and Technology},
+   title = {Data-Driven Prediction of Maritime Vessel Behavior in Collision Avoidance Scenarios Using AIS Data and Deep Learning},
+   address = {Trondheim, Norway},
+   year = {2025},
+   month = {June},
+   note= {NTNU, Master thesis}
+   }
+```
