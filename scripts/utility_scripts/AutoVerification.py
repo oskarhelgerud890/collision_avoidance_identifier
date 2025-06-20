@@ -498,17 +498,6 @@ class AutoVerification:
         if (self.CRGW or self.CRSO) in self.situation_matrix[vessel.id, obst.id, :]:
             from scipy.spatial.distance import cdist
 
-            # Check that both vessels move more than 100 meters
-            xa = np.array(vessel.state[0:2, :]).transpose()
-            xb = np.array(obst.state[0:2, :]).transpose()
-
-            # cdist = np.min(cdist(xa, xb, metric='euclidean'))
-
-            if cdist > 100:
-                area = (self.situation_matrix[vessel.id, obst.id, :] == self.CRGW) | (
-                        self.situation_matrix[vessel.id, obst.id, :] == self.CRSO)
-                self.situation_matrix[vessel.id, obst.id, area] = self.NAR
-
             # Check for at least one vessel crosses the other's LOS
             sit = ((self.situation_matrix[vessel.id, obst.id, :] == self.CRGW)
                    | (self.situation_matrix[vessel.id, obst.id, :] == self.CRSO))
