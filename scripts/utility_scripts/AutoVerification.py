@@ -502,7 +502,7 @@ class AutoVerification:
             xa = np.array(vessel.state[0:2, :]).transpose()
             xb = np.array(obst.state[0:2, :]).transpose()
 
-            cdist = np.min(cdist(xa, xb, metric='euclidean'))
+            # cdist = np.min(cdist(xa, xb, metric='euclidean'))
 
             if cdist > 100:
                 area = (self.situation_matrix[vessel.id, obst.id, :] == self.CRGW) | (
@@ -954,6 +954,43 @@ class AutoVerification:
             delta_course_obst = 0
             delta_speed_obst = 0
             r_maneuver_obst = self.ranges[vessel.id, obst.id, idx]
+        
+        other_vessels = self.vessels.copy()
+        other_vessels.remove(vessel)
+        other_vessels.remove(obst)
+
+        n_other_vessels_within_2km_own = 0
+        n_other_vessels_within_5km_own = 0
+        n_other_vessels_within_2km_obst = 0
+        n_other_vessels_within_5km_obst = 0
+
+        for other in other_vessels:
+            within_2km_found_own = False
+            within_5km_found_own = False
+            within_2km_found_obst = False
+            within_5km_found_obst = False
+            
+            for i in range(self.n_msgs):
+                distance_own = self.ranges[vessel.id, other.id, i]
+                distance_obst = self.ranges[obst.id, other.id, i]
+                if (distance_own < 2000) and not within_2km_found_own:
+                    n_other_vessels_within_2km_own += 1
+                    within_2km_found_own = True
+                if (distance_own < 5000) and not within_5km_found_own:
+                    n_other_vessels_within_5km_own += 1
+                    within_5km_found_own = True
+
+                if (distance_obst < 2000) and not within_2km_found_obst:
+                    n_other_vessels_within_2km_obst += 1
+                    within_2km_found_obst = True
+                if (distance_obst < 5000) and not within_5km_found_obst:
+                    n_other_vessels_within_5km_obst += 1
+                    within_5km_found_obst = True
+
+                if(within_2km_found_own and within_5km_found_own and within_2km_found_obst and within_5km_found_obst):
+                    break
+
+
 
         params = Parameters(len(self.vessels),
                             vessel.mmsi,
@@ -1018,6 +1055,10 @@ class AutoVerification:
                             obst.stateLonLat[1, cpa_idx],
                             vessel.maneuver_detect_idx if(maneuver_made_own) else [],
                             obst.maneuver_detect_idx if(maneuver_made_obst) else [],
+                            n_other_vessels_within_2km_own,
+                            n_other_vessels_within_5km_own,
+                            n_other_vessels_within_2km_obst,
+                            n_other_vessels_within_5km_obst,
                             )
         return params
 
@@ -1511,3 +1552,7 @@ class Parameters:
     obst_cpa_lat: float
     own_maneuver_list: list
     obst_maneuver_list: list
+    n_other_vessels_within_2km_own: int
+    n_other_vessels_within_5km_own: int
+    n_other_vessels_within_2km_obst: int
+    n_other_vessels_within_5km_obst: int
