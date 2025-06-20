@@ -127,11 +127,11 @@ def remove_docks(filename, docks_df, distance_docks, specific_month):
         distances, _ = dock_tree.query(ais_df[['x', 'y']].values, distance_upper_bound=distance_docks)
         ais_df_filtered = ais_df[distances > distance_docks]
 
-        directory_name = str(file).split("\\")[-2]
+        directory_name = file.parent.stem
 
         docks_removed_directory_child = docks_removed_directory_parent / directory_name
         docks_removed_directory_child.mkdir(parents=True, exist_ok=True)
-        ais_df_filtered.to_csv(docks_removed_directory_child / str(file).split("\\")[-1], index=False, sep=";")
+        ais_df_filtered.to_csv(docks_removed_directory_child / (file.stem + ".csv"), index=False, sep=";")
 
         
 

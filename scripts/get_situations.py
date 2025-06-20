@@ -273,11 +273,11 @@ def main(filename, specific_month):
         AIS_files = [x for x in all_files if not ('near' in x) and not ('pos' in x)]
 
         for AIS_file in AIS_files:
-            date = AIS_file.split("\\")[-1].split(".")[0]
-            end = AIS_file.split("-")[-1].split(".")[0]
+            date = Path(AIS_file).stem
+            end = (Path(AIS_file).stem).split("-")[-1]
             near_file = str(data_parent / dir / f"nearData_{end}.csv")
 
-            folder = str(dir).split("\\")[-1]
+            folder = dir.stem
             encounter_folder = grandparent_folder / "Data" / "Processing_files" / "Encounters" / filename / folder / date
 
             if multi:

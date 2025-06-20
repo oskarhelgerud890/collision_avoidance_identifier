@@ -7,12 +7,13 @@ import gc
 import time
 import sys
 import scripts.utility_scripts.constants as constants
+from pathlib import Path
 
 
 
 class MapData:
     def __init__(self, name = './2018-01/2018-01-01' , end = "", generate = False, max_dcpa = 1000):
-        self.utc = self.Utc(name + '\\posData_' + end + '.csv')
+        self.utc = self.Utc(Path(name) / ("posData_" + end + ".csv"))
         self.name = name
 
         if generate:
@@ -33,7 +34,7 @@ class MapData:
                 
                 if np.remainder(i, 4) == 0:
                     #print("Boat nr:", (i+1), "/", len(mm), " done:", name, "time: ", time.time() - tim)
-                    new_nr.to_csv(name+f"\\nearData_{end}.csv", sep = ";")
+                    new_nr.to_csv(Path(name) / f"nearData_{end}.csv", sep = ";")
             # print("Done nearData: ", end, ", time:", round((time.time()-tim), 2), "sec")
             # print(f"Done nearData: {end}, time: {round((time.time()-tim), 2)} sec\r")
 

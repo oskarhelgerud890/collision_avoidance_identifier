@@ -31,7 +31,7 @@ def main(filename, specific_month):
             case_names = []
             
             for case in raw_encounters:
-                case_name = case.split("\\")[-1] # 'Case - 01-01-2022, 08-03-37 - EA5SF.csv'
+                case_name = Path(case).stem + ".csv" # 'Case - 01-01-2022, 08-03-37 - EA5SF.csv'
                 interpolated_case_path = encounter_dir / month_dir_name / day_dir_name / f'{case_name[:-4]}-60-sec.csv'
                 if not interpolated_case_path.exists():
                     case_names.append(case_name)

@@ -128,7 +128,7 @@ def get_case_param_from_file(case_name, root, filename, run_params):
                         specific_obst_names = [obst.name]
 
                     param_dict['case'] = code
-                    param_dict['dataset'] = root.split('\\')[1]
+                    param_dict['dataset'] = Path(root).parent.parent.stem
                     params.append(param_dict)
 
                     if plot and plot_trajectories and not multiple:
