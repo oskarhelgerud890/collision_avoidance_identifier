@@ -92,11 +92,25 @@ def remove_duplicates(df):
     df = df.drop(columns='pair')  # Drop the temporary pair column
     return df
 
-def save_file(df, output_path, filename):
+def save_file(df, output_path, filename, specific_month):
     if len(df) == 0:
         print(f"No {filename} cases found")
     else:
         output_path = output_path / f"{filename}.csv"
+        if output_path.exists():
+            output_path.unlink()
+        df.to_csv(output_path, sep=';', encoding='utf-8', index=False)
+        print(f"{filename} cases found: {len(df)}")
+
+def save_file(df, output_path, filename, specific_month):
+    if len(df) == 0:
+        print(f"No {filename} cases found")
+    else:
+        if specific_month != None:
+            output_path = output_path / f"{filename}_{specific_month}.csv"
+        else:
+            output_path = output_path / f"{filename}.csv"
+            
         if output_path.exists():
             output_path.unlink()
         df.to_csv(output_path, sep=';', encoding='utf-8', index=False)
@@ -129,8 +143,8 @@ def main(filename, specific_month):
     OTGW_df = remove_duplicates(OTGW_df)
     OTSO_df = remove_duplicates(OTSO_df)
 
-    save_file(HO_df, output_path, "HO")
-    save_file(CRGW_df, output_path, "CRGW")
-    save_file(CRSO_df, output_path, "CRSO")
-    save_file(OTGW_df, output_path, "OTGW")
-    save_file(OTSO_df, output_path, "OTSO")
+    save_file(HO_df, output_path, "HO", specific_month)
+    save_file(CRGW_df, output_path, "CRGW", specific_month)
+    save_file(CRSO_df, output_path, "CRSO", specific_month)
+    save_file(OTGW_df, output_path, "OTGW", specific_month)
+    save_file(OTSO_df, output_path, "OTSO", specific_month)
