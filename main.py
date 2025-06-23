@@ -21,7 +21,7 @@ def specific_month_formatting(month):
         return None
 
 if __name__ == '__main__':
-    print("Starting the process")
+    print("Starting the Collision Avoidance Identifier")
     start_time = time()
 
     print("Reading parameters")
@@ -113,4 +113,3 @@ if __name__ == '__main__':
 
     end_time = time()
     print(f"Process completed in {end_time - start_time:.2f} seconds")
-    print("Process completed")
