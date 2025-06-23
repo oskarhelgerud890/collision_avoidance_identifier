@@ -1,7 +1,7 @@
 filename: MossHorten2022_example
 
 # This parameter is optional. If not provided, all months will be processed:
-specific_month: 202208 # Format: YYYYMM eg. 202201 for January 2022
+specific_month:  # Format: YYYYMM eg. 202201 for January 2022
 
 # Chose which steps to run. True means run the step, False means skip it.
 run_conditions:
