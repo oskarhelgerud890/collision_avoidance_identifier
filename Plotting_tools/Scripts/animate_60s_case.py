@@ -58,8 +58,12 @@ def main(filename, case_ID, ownship_mmsi=None, obst_mmsi=None, start_idx = None,
         lat = []
         for i, timestamp in enumerate(timestamps_series):
             if timestamp in mmsi_dfs[mmsi]["date_time_utc"].values:
-                lon.append(mmsi_dfs[mmsi].loc[mmsi_dfs[mmsi]["date_time_utc"] == timestamp]["lon"].values[0])
-                lat.append(mmsi_dfs[mmsi].loc[mmsi_dfs[mmsi]["date_time_utc"] == timestamp]["lat"].values[0])
+                if(mmsi_dfs[mmsi].loc[mmsi_dfs[mmsi]["date_time_utc"] == timestamp]["sog"].values[0] == 0.0):
+                    lon.append(0.0)
+                    lat.append(0.0)
+                else:
+                    lon.append(mmsi_dfs[mmsi].loc[mmsi_dfs[mmsi]["date_time_utc"] == timestamp]["lon"].values[0])
+                    lat.append(mmsi_dfs[mmsi].loc[mmsi_dfs[mmsi]["date_time_utc"] == timestamp]["lat"].values[0])
             else:
                 lon.append(None)
                 lat.append(None)
@@ -141,6 +145,12 @@ def main(filename, case_ID, ownship_mmsi=None, obst_mmsi=None, start_idx = None,
     slice_gdf_wgs84.plot(ax=ax, color='lightblue', edgecolor='black', alpha=0.5)
 
     def update(frame):
+        if frame == start_idx or frame == 0:
+            for scat in scatter_points:
+                scat.set_offsets([[np.nan, np.nan]])
+            for line in line_handles:
+                line.set_data([], [])
+        ax.set_title(f"Case: {case_ID} Vessel Positions - Time Elapsed: 0 min 0 sec", loc="center")
         sim_time = (timestamps_series[frame] - min(timestamps_series)).total_seconds()
         sim_minutes = int(sim_time // 60) % 60
         sim_seconds = int(sim_time % 60)
@@ -160,8 +170,8 @@ def main(filename, case_ID, ownship_mmsi=None, obst_mmsi=None, start_idx = None,
             else:
                 scatter_points[i].set_offsets([[np.nan, np.nan]])
             valid_points = (plotting_df["lon"] > min_lon) & (plotting_df["lat"] > min_lat) & (plotting_df["lon"] < max_lon) & (plotting_df["lat"] < max_lat)
-            line_lon = plotting_df["lon"][:frame+1][valid_points[:frame+1]].dropna().values
-            line_lat = plotting_df["lat"][:frame+1][valid_points[:frame+1]].dropna().values
+            line_lon = plotting_df["lon"][:frame+1][valid_points[:frame+1]].values
+            line_lat = plotting_df["lat"][:frame+1][valid_points[:frame+1]].values
             line_handles[i].set_data(line_lon, line_lat)
 
         return scatter_points + line_handles
