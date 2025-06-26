@@ -291,6 +291,8 @@ def main(filename, params, specific_month):
 
     output_path = root_path / "Data" / "Output_data" / "Encounter_timeseries" / filename
     path_suffix = f"_{specific_month}" if specific_month != None else ""
+    if not output_path.exists():
+        output_path.mkdir(parents=True, exist_ok=True)
     for key, value in timeseries_formatted.items():
         value.to_csv(output_path / f"{key+path_suffix}_timeseries_{minutes_before}min_beforeCPA_{sample_time}s_sampling.csv", index=False, sep=';')
 
