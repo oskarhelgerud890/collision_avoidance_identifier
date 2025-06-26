@@ -33,8 +33,13 @@ def main(filename, run_params, specific_month, dcpa_hourly_batch = False):
         for i in range(len(posdata_files)):
             day = str(i)
             end = ends[i]
-            
-            if not os.path.isfile(ais_directory / f'nearData_{end}.csv'): # TODO Make a exception for hourly batch. Also check for hourly
+            all_files_exist = False
+            if dcpa_hourly_batch:
+                all_files_exist = all(os.path.isfile(ais_directory / f"hourlyNearData_{ends[i]}" / f'nearData_{ends[i]}_{hour}.csv') for hour in range(24))
+            else:
+                all_files_exist = os.path.isfile(ais_directory / f'nearData_{end}.csv')
+
+            if (not all_files_exist):
                 p = mp.Process(target = generateNear, args = (str(ais_directory), end, run_params["max_dcpa"], dcpa_hourly_batch) )
                 p.start()
                 proc.append(p)
