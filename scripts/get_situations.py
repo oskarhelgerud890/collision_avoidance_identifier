@@ -238,11 +238,15 @@ class NearData:
 
 def processTimespan(folder, AIS_name, near_name):
     nr = NearData(folder, near_name)
-
-    df = pd.read_csv(AIS_name, sep = ';', dtype = {'source': 'category', \
-            'message_nr': 'int8', 'lon': 'float64', 'lat': 'float64', 'sog': 'float16', \
-            'cog': 'float16', 'true_heading': 'int16', 'nav_status': 'int8'}, \
-            parse_dates = ['date_time_utc']) 
+    try:
+        df = pd.read_csv(AIS_name, sep = ';', dtype = {'source': 'category', \
+                'lon': 'float64', 'lat': 'float64', 'sog': 'float16', \
+                'cog': 'float16'}, \
+                parse_dates = ['date_time_utc']) 
+    except (ValueError, TypeError) as e:
+        date = Path(AIS_name).stem
+        print(f"Error reading AIS data at date: {date}, skipping. Check for missing or malformed data.")
+        return
 
     nr.setDf(df)
     del df
