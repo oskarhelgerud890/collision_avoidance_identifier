@@ -9,10 +9,10 @@ from pathlib import Path
 import sys
 import psutil
 
-def generateNear(name, end, max_dcpa):
-    mpda.MapData(name = name, generate = True, end=end, max_dcpa=max_dcpa)
+def generateNear(name, end, max_dcpa, dcpa_hourly_batch):
+    mpda.MapData(name = name, generate = True, end=end, max_dcpa=max_dcpa, dcpa_hourly_batch=dcpa_hourly_batch)
 
-def main(filename, run_params, specific_month):
+def main(filename, run_params, specific_month, dcpa_hourly_batch = False):
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
     outer_directory = grandparent_folder / "Data" / "Processing_files" / "AIS_data_docked_vessels_removed" / filename
@@ -34,8 +34,8 @@ def main(filename, run_params, specific_month):
             day = str(i)
             end = ends[i]
             
-            if not os.path.isfile(ais_directory / f'nearData_{end}.csv'):
-                p = mp.Process(target = generateNear, args = (str(ais_directory), end, run_params["max_dcpa"]) )
+            if not os.path.isfile(ais_directory / f'nearData_{end}.csv'): # TODO Make a exception for hourly batch. Also check for hourly
+                p = mp.Process(target = generateNear, args = (str(ais_directory), end, run_params["max_dcpa"], dcpa_hourly_batch) )
                 p.start()
                 proc.append(p)
 

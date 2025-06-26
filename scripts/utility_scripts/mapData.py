@@ -12,7 +12,13 @@ from pathlib import Path
 
 
 class MapData:
-    def __init__(self, name = './2018-01/2018-01-01' , end = "", generate = False, max_dcpa = 1000):
+    def __init__(self, name = './2018-01/2018-01-01' , end = "", generate = False, max_dcpa = 1000, dcpa_hourly_batch = False):
+        if not dcpa_hourly_batch:
+            self.dailyBatch(name, end, generate, max_dcpa)
+        else:
+            self.hourlyBatch(name, end, generate, max_dcpa)
+
+    def dailyBatch(self, name, end, generate, max_dcpa):
         self.utc = self.Utc(Path(name) / ("posData_" + end + ".csv"))
         self.name = name
 
@@ -33,18 +39,47 @@ class MapData:
                 gc.collect()
                 
                 if np.remainder(i, 4) == 0:
-                    #print("Boat nr:", (i+1), "/", len(mm), " done:", name, "time: ", time.time() - tim)
                     new_nr.to_csv(Path(name) / f"nearData_{end}.csv", sep = ";")
-            # print("Done nearData: ", end, ", time:", round((time.time()-tim), 2), "sec")
-            # print(f"Done nearData: {end}, time: {round((time.time()-tim), 2)} sec\r")
+    
+    def hourlyBatch(self, name, end, generate, max_dcpa):
+        save_path = Path(name) / f"hourlyNearData_{end}"
+        if not save_path.exists():
+            save_path.mkdir(parents=True, exist_ok=True)
+
+        for hour in range(24):
+            nearData_save_path = save_path / f"nearData_{end}_{hour}.csv"
+            if nearData_save_path.exists():
+                continue
+            self.utc = self.Utc(Path(name) / ("posData_" + end + ".csv"), hourly_batch=True, hour=hour)
+            self.name = name
+            if generate:
+                # print(f"Starting nearData day: {end}, month number: {num_month}/{total_months}\r")
+                mm = self.utc.mmsiList
+
+                new_nr = pd.DataFrame(index = mm, columns = mm)
+                tim = time.time()
+                for i, m1 in enumerate(mm):
+                    # print(name,"Starting with: ", i+1, "/", len(mm)+1, " time: ", round((time.time() - tim),2))
+                    for j, m2 in enumerate(mm):
+                        if pd.isnull(new_nr.iat[i,j]):
+                            if m1 != m2:
+                                if i < j:
+                                    out = self.utc.getMinDisties(m1,m2, dis=max_dcpa)
+                                    new_nr.iat[i,j] = out 
+                    gc.collect()
+                    
+                    if np.remainder(i, 4) == 0:
+                        new_nr.to_csv(save_path / f"nearData_{end}_{hour}.csv", sep = ";")
 
 
     class Utc:
-        def __init__(self, name, generate = False):
+        def __init__(self, name, generate = False, hourly_batch = False, hour = 0):
             self.df = pd.read_csv(name, sep = ";", dtype = {'path': 'int32', \
                     'message_nr': 'int8', 'lon': 'float64', 'lat': 'float64', 'sog': 'float16', \
                     'cog': 'float16', 'true_heading': 'int16', 'nav_status': 'int8'}, \
                     parse_dates = ['date_time_utc']) 
+            if hourly_batch:
+                self.df = self.df[self.df['date_time_utc'].dt.hour == hour].reset_index(drop=True)
 
             self.mmsiList = fnc.getMmsiList(self.df)
 

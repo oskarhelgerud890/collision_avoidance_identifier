@@ -20,7 +20,7 @@ import random
 
 from pathlib import Path
 
-multi = False 
+multi = False # Set to True for multiprocessing, False for single processing. Often slower, but more memory efficient
 
 def lookForEncByNearTime(df, mmsi1, mmsi2, dis_range, date_nearest, res_sec=5*60):
 
@@ -251,17 +251,7 @@ def processTimespan(folder, AIS_name, near_name):
     del nr
     gc.collect()
 
-def main(filename, specific_month):
-    script_path = Path(__file__).resolve()
-    grandparent_folder = (script_path.parent).parent
-
-    data_parent = grandparent_folder / "Data" / "Processing_files" / "AIS_data_docked_vessels_removed" / filename
-
-    directories = [d for d in data_parent.iterdir() if d.is_dir()]
-
-    if specific_month != None:
-        directories = [d for d in directories if d.name == specific_month]
-
+def daily_case_generator(directories, filename, grandparent_folder, data_parent):
     for dir in directories:
         encounter_month_path = grandparent_folder / "Data" / "Processing_files" / "Encounters" / filename / dir.name
         if (encounter_month_path.exists() and any(encounter_month_path.iterdir())):
@@ -302,3 +292,73 @@ def main(filename, specific_month):
                     time.sleep(0.5)
             else:
                 processTimespan(encounter_folder, AIS_file, near_file)
+
+def hourly_case_generator(directories, filename, grandparent_folder, data_parent):
+    for dir in directories:
+        encounter_month_path = grandparent_folder / "Data" / "Processing_files" / "Encounters" / filename / dir.name
+        if (encounter_month_path.exists() and any(encounter_month_path.iterdir())):
+            print(f"Encounters already found for {filename} in {dir.name}. Skipping.")
+            continue
+
+        proc = []
+        all_files = [y for x in os.walk(dir) for y in glob(os.path.join(x[0], '*.csv'))]
+        AIS_files = [x for x in all_files if not ('near' in x) and not ('pos' in x)]
+
+        total_files = len(AIS_files) * 24  # Assuming 24 hours for each AIS file
+        file_nr = 0
+
+        for AIS_file in AIS_files:
+            date = Path(AIS_file).stem
+            end = (Path(AIS_file).stem).split("-")[-1]
+            for hour in range(24):  
+                near_file = str(data_parent / dir / f"hourlyNearData_{end}" / f"nearData_{end}_{hour}.csv")
+                file_nr += 1
+                if not os.path.exists(near_file):
+                    continue
+
+                folder = dir.stem
+                encounter_folder = grandparent_folder / "Data" / "Processing_files" / "Encounters" / filename / folder / date
+
+                if multi:
+                    while psutil.virtual_memory().percent > 80 or psutil.cpu_percent() > 60:
+                        time.sleep(60)
+
+                    p = mp.Process(target = processTimespan, args = (encounter_folder, AIS_file, near_file))
+                    proc.append(p)
+                    p.start()
+
+
+                    sys.stdout.flush()
+                    sys.stdout.write(
+                         "Get situation working file %s/%s - children working %s        \r" % (file_nr, total_files, len(proc)))
+
+                    if len(proc) < 10:
+                        time.sleep(1) # to let processes catch up and get accurate reading of usage
+
+                    while psutil.virtual_memory().percent > 80 or psutil.cpu_percent() > 80 or len(proc) > 5:
+                        for ps in proc:
+                            ps.join(timeout = 0)
+                            if not ps.is_alive():
+                                proc.remove(ps)
+                        time.sleep(0.5)
+                else:
+                    sys.stdout.flush()
+                    sys.stdout.write(
+                         "Get Situations - working file %s/%s\r" % (file_nr, total_files))
+                    processTimespan(encounter_folder, AIS_file, near_file)
+
+def main(filename, specific_month, hourly_batch = False):
+    script_path = Path(__file__).resolve()
+    grandparent_folder = (script_path.parent).parent
+
+    data_parent = grandparent_folder / "Data" / "Processing_files" / "AIS_data_docked_vessels_removed" / filename
+
+    directories = [d for d in data_parent.iterdir() if d.is_dir()]
+
+    if specific_month != None:
+        directories = [d for d in directories if d.name == specific_month]
+
+    if hourly_batch:
+        hourly_case_generator(directories, filename, grandparent_folder, data_parent)
+    else:
+        daily_case_generator(directories, filename, grandparent_folder, data_parent)

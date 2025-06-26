@@ -30,6 +30,11 @@ if __name__ == '__main__':
             params = yaml.safe_load(stream)
         except yaml.YAMLError as exc:
             print(exc)
+    try:
+        dcpa_hourly_batch = bool(params["dcpa_hourly_batch"])
+    except KeyError:
+        print("DCPA hourly batch parameter error in params.yaml. Defaulting to False.")
+        dcpa_hourly_batch = False
 
     filename = str(params["filename"])
     if(params["specific_month"] != None):
@@ -65,14 +70,14 @@ if __name__ == '__main__':
     if(params["run_conditions"]["near_data"]):
         start_near_data = time()
         print("Near Generator")
-        near_data.main(filename, params["near_data"], specific_month)
+        near_data.main(filename, params["near_data"], specific_month, dcpa_hourly_batch)
         end_near_data = time()
         print(f"Near Generator completed in {end_near_data - start_near_data:.2f} seconds")
     
     if(params["run_conditions"]["get_situations"]):
         start_get_situations = time()
         print("Get Situations")
-        get_situations.main(filename, specific_month)
+        get_situations.main(filename, specific_month, dcpa_hourly_batch)
         end_get_situations = time()
         print(f"Get Situations completed in {end_get_situations - start_get_situations:.2f} seconds")
 

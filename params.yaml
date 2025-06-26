@@ -1,4 +1,5 @@
 filename: MossHorten2022_example
+dcpa_hourly_batch: True # If True, the DCPA calculation will be done in hourly batches. If False, it will be done daily
 
 # This parameter is optional. If not provided, all months will be processed:
 specific_month:  # Format: YYYYMM eg. 202201 for January 2022
@@ -30,7 +31,6 @@ initial_filtering:
 
 near_data:
  max_dcpa: 1000             # Maximum DCPA for near data
-
 
 situation_analysis:
  r_colregs_2_max: 5000      # Maximum range for COLREGS stage 2 (maximum distance between vessels to be considered to be in an encounter)
