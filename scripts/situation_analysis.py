@@ -90,7 +90,7 @@ def get_case_param_from_file(case_name, root, filename, run_params):
 
     params = []
     for vessel in AV.vessels:
-        if vessel.travel_dist < 100 or 7 in vessel.nav_status: # Remember to adjust this
+        if vessel.travel_dist < run_params["min_travel_distance"] or 7 in vessel.nav_status: # Remember to adjust this
             continue
         plot = False
 
@@ -112,7 +112,7 @@ def get_case_param_from_file(case_name, root, filename, run_params):
                     plot = True
 
                 for start, stop in zip(end_pt_indices[0::2], end_pt_indices[1::2]):
-                    if stop - start < 3:
+                    if stop - start < run_params["min_sit_duration"]:
                         continue
                     sit_params = AV.constructParams(vessel, obst, start + 1, stop + 1)
 

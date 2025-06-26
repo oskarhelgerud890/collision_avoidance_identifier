@@ -41,6 +41,8 @@ situation_analysis:
  alpha_critical_15: -10.0   # Angle used in definition of crossing situation
  phi_OT_min: 112.5          # Minimum relative bearing defining an overtaking encounter
  phi_OT_max: 247.5          # Maximum relative bearing defining an overtaking encounter
+ min_travel_distance: 100   # Minimum travel distance of both vessels for a encounter to be considered valid [meters]
+ min_sit_duration: 3        # Minimum duration of a encounter in minutes to be considered valid [minutes]
 
 extract_timeseries:
  minutes_before: 15               # Minutes before CPA to extract timeseries
