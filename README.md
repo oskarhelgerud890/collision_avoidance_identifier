@@ -8,19 +8,43 @@ The formulae defining the different encounter situations were pruposed by Kyle W
 ![Dataflow in preprocessing procedure](/images/Git_README_fig.svg)
 
 
+## Getting Started with CAI
+
+This package includes example data. Instructions for running the example can be found in the [example guide](/example_guide).  
+**Note:** Make sure to install all dependencies before running the example.
+
 ## Workflow:
-1. Put the AIS data in the data folder
-	- If the data source is Kystverkets historical AIS data database:
-		1. Create a new directory at [AIS_data_parquet-folder](/Data/AIS_data_parquet/) with filename of the test.
-		2. Download AIS data from [Kystverkets historical AIS data database](https://hais.kystverket.no/), and put the files in the directory created at the previous step
-	- If other AIS sources are used (has to be csv files)
-		1. Create a new directory at [AIS_data](/Data/AIS_data/) with filename of the test.
-		2. Put the csv files with AIS data in the directory created at the previous step
+1. **Add AIS Data to the Appropriate Folder**  
+   Each folder should contain data for **only one year**. If processing multiple years, use separate folders for each.
+   - **Using Kystverket's Historical AIS Data**  
+     1. Create a new directory in [AIS_data_parquet](/Data/AIS_data_parquet/) named after your test.  
+     2. Download data from [Kystverkets historical AIS data database](https://hais.kystverket.no/) and place the files in the directory you created.
+   - **Using Other AIS Sources (CSV format only)**  
+     1. Create a new directory in [AIS_data](/Data/AIS_data/) named after your test.  
+     2. Place the CSV files in the directory you created in the correct format (mirror the filename and directory structure of the [example files](/Data/AIS_data/MossHorten2022_example)).
 2. Configure the parameters of the test in the [parameter file](/params.yaml/)
 3. Run the preprocessing procedure by running [main.py](/main.py/) (this step could take hours if the amount of data is big)
 4. After the preprocessing procedure is finished the files containing the identified encounters could be found in the [Output_data folder](/Data/Output_data/)
 
-### Configuration and tuning of preprocessing
+### Tips for Dataset Generation
+
+To ensure correct setup and optimal performance when generating datasets:
+1. **Verify Dock Identification**  
+   Before running the full pipeline, execute only the *parquet-to-CSV* conversion and *initial filtering* steps (configured in the [parameter file](/params.yaml/)).  
+   Use the dock plotting tool to confirm that a reasonable number of docks are identified, and validate them with satellite imagery (e.g., [Google Maps](https://www.google.com/maps)).  
+   Inaccurate dock detection can greatly increase runtime, as stationary vessels will be incorrectly included in DCPA calculations (*near data* step).  
+   If you're generating multiple datasets for the same area, dock identification only needs to be done once and can be reused.
+2. **Test with a Single Month**  
+   To reduce processing time, run the pipeline for a single month (configured in the [parameter file](/params.yaml/)).  
+   Review the results to evaluate performance before processing a full year of data.
+3. **Inspect Encounter Validity**  
+   Use the *plot encounter set* in [plotting tools](/Plotting_tools/) to visualize and assess identified encounters.  
+   If many encounters appear to be misclassified, adjust parameters as needed. Repeat steps 2 and 3 until the results are satisfactory.
+4. **Generate Full Dataset**  
+   Once validated, proceed with generating the complete datasets.
+
+
+### Configuration and Tuning of Preprocessing
 When running the preprocessing procedure you can either run it for 1 year of data, or for a specific month. This is chosen in the [parameter file](/params.yaml/) with the parameter *specific_month*. If only certain days are of interest this could be done by only including the parquet files associated with those days in the [AIS data parquet directory](/Data/AIS_data_parquet/)
 
 To optimize the performance of the preprocessing, tuning should be considered. The most important steps to tune is the parameters in *initial filtering* and *situation analysis*:
