@@ -23,7 +23,7 @@ class MapData:
         self.name = name
 
         if generate:
-            # print(f"Starting nearData day: {end}, month number: {num_month}/{total_months}\r")
+            # print(f'Starting nearData day: {end}, month number: {num_month}/{total_months}\r')
             mm = self.utc.mmsiList
 
             new_nr = pd.DataFrame(index = mm, columns = mm)
@@ -39,21 +39,21 @@ class MapData:
                 gc.collect()
                 
                 if np.remainder(i, 4) == 0:
-                    new_nr.to_csv(Path(name) / f"nearData_{end}.csv", sep = ";")
+                    new_nr.to_csv(Path(name) / f'nearData_{end}.csv', sep = ";")
     
     def hourlyBatch(self, name, end, generate, max_dcpa):
-        save_path = Path(name) / f"hourlyNearData_{end}"
+        save_path = Path(name) / f'hourlyNearData_{end}'
         if not save_path.exists():
             save_path.mkdir(parents=True, exist_ok=True)
 
         for hour in range(24):
-            nearData_save_path = save_path / f"nearData_{end}_{hour}.csv"
+            nearData_save_path = save_path / f'nearData_{end}_{hour}.csv'
             if nearData_save_path.exists():
                 continue
             self.utc = self.Utc(Path(name) / ("posData_" + end + ".csv"), hourly_batch=True, hour=hour)
             self.name = name
             if generate:
-                # print(f"Starting nearData day: {end}, month number: {num_month}/{total_months}\r")
+                # print(f'Starting nearData day: {end}, month number: {num_month}/{total_months}\r')
                 mm = self.utc.mmsiList
 
                 new_nr = pd.DataFrame(index = mm, columns = mm)
@@ -69,7 +69,7 @@ class MapData:
                     gc.collect()
                     
                     if np.remainder(i, 4) == 0:
-                        new_nr.to_csv(save_path / f"nearData_{end}_{hour}.csv", sep = ";")
+                        new_nr.to_csv(save_path / f'nearData_{end}_{hour}.csv', sep = ";")
 
 
     class Utc:

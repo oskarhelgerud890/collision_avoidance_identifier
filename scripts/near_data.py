@@ -35,7 +35,7 @@ def main(filename, run_params, specific_month, dcpa_hourly_batch = False):
             end = ends[i]
             all_files_exist = False
             if dcpa_hourly_batch:
-                all_files_exist = all(os.path.isfile(ais_directory / f"hourlyNearData_{ends[i]}" / f'nearData_{ends[i]}_{hour}.csv') for hour in range(24))
+                all_files_exist = all(os.path.isfile(ais_directory / f'hourlyNearData_{ends[i]}' / f'nearData_{ends[i]}_{hour}.csv') for hour in range(24))
             else:
                 all_files_exist = os.path.isfile(ais_directory / f'nearData_{end}.csv')
 

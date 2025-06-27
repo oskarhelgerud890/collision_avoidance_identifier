@@ -88,10 +88,10 @@ def main(filename, case_ID, ownship_mmsi=None, obst_mmsi=None, start_idx = None,
                 scat = ax.scatter([], [], label="Obstacle", color="red")
                 line_handle, = ax.plot([], [], lw=1, color="red")
             else:
-                scat = ax.scatter([], [], label=f"Vessel {ids[i]}", alpha=0.4)
+                scat = ax.scatter([], [], label=f'Vessel {ids[i]}', alpha=0.4)
                 line_handle, = ax.plot([], [], lw=1, alpha=0.4)
         else:
-            scat = ax.scatter([], [], label=f"Vessel {ids[i]}")
+            scat = ax.scatter([], [], label=f'Vessel {ids[i]}')
             line_handle, = ax.plot([], [], lw=1)
         scatter_points.append(scat)
         line_handles.append(line_handle)
@@ -101,7 +101,7 @@ def main(filename, case_ID, ownship_mmsi=None, obst_mmsi=None, start_idx = None,
     ax.set_ylim(df["lat"].min() - 0.01, df["lat"].max() + 0.01)
     ax.set_xlabel("Longitude")
     ax.set_ylabel("Latitude")
-    ax.set_title(f"Case: {case_ID} Vessel Positions Over Time")
+    ax.set_title(f'Case: {case_ID} Vessel Positions Over Time')
 
     prj_file_path =  map_folder / "fjordkatalogen_omrade.prj"
     with open(prj_file_path, 'r') as prj_file:
@@ -150,11 +150,11 @@ def main(filename, case_ID, ownship_mmsi=None, obst_mmsi=None, start_idx = None,
                 scat.set_offsets([[np.nan, np.nan]])
             for line in line_handles:
                 line.set_data([], [])
-        ax.set_title(f"Case: {case_ID} Vessel Positions - Time Elapsed: 0 min 0 sec", loc="center")
+        ax.set_title(f'Case: {case_ID} Vessel Positions - Time Elapsed: 0 min 0 sec', loc="center")
         sim_time = (timestamps_series[frame] - min(timestamps_series)).total_seconds()
         sim_minutes = int(sim_time // 60) % 60
         sim_seconds = int(sim_time % 60)
-        ax.set_title(f"Case: {case_ID} Vessel Positions - Time Elapsed: {sim_minutes} min {sim_seconds} sec", loc="center")
+        ax.set_title(f'Case: {case_ID} Vessel Positions - Time Elapsed: {sim_minutes} min {sim_seconds} sec", loc="center')
 
         ax.set_xlim([min_lon - 0.05, max_lon + 0.05])
         ax.set_ylim([min_lat - 0.02, max_lat + 0.02])

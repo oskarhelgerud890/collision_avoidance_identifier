@@ -17,7 +17,7 @@ def parquet_to_dataframe(parquet_file_path, batch_size=1000000):
     try:
         parquet_file = pq.ParquetFile(parquet_file_path)
     except Exception as e:
-        print(f"Error opening Parquet file: {e}")
+        print(f'Error opening Parquet file: {e}')
         return None
 
     # Initialize an empty list to store each batch's DataFrame
@@ -103,9 +103,9 @@ def main(filename, specific_month):
             
             for date, daily_df in daily_datasets.items():
 
-                daily_filename = f"{date}.csv"
+                daily_filename = f'{date}.csv'
                 daily_df.to_csv(AIS_data_child / daily_filename, index=False, sep=";")
     else:
         files_converted_or_exists = True
-        print(f"CSV-data already exists for {filename}. Skipping conversion from parquet to csv.")
+        print(f'CSV-data already exists for {filename}. Skipping conversion from parquet to csv.')
     return files_converted_or_exists

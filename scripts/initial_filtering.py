@@ -44,7 +44,7 @@ def localization_docks(filename, dock_name ,db_parameters, specific_month):
 
     
     initial_clusters_df = pd.concat(initial_clusters_total, ignore_index=True)
-    initial_clusters_df.to_csv(grandparent_folder / "Data" / "Processing_files" / "Dock_locations" / f"{dock_name}_initial.csv", index=False,sep=";")
+    initial_clusters_df.to_csv(grandparent_folder / "Data" / "Processing_files" / "Dock_locations" / f'{dock_name}_initial.csv', index=False,sep=";")
 
     chunks_docks = [initial_clusters_df[i:i + chunk_size] for i in range(0, initial_clusters_df.shape[0], chunk_size)]
     docks_total = []
@@ -53,7 +53,7 @@ def localization_docks(filename, dock_name ,db_parameters, specific_month):
         sys.stdout.write("Running docks DBScan-clustering on initial chunks: %s/%s        \r" % (i+1, len(chunks_docks)))
         docks_total.append(db_scan_clustering(chunk, db_parameters["docks"]))
     docks_total_df = pd.concat(docks_total, ignore_index=True)
-    docks_total_df.to_csv(grandparent_folder / "Data" / "Processing_files" / "Dock_locations" / f"{dock_name}_docks.csv", index=False,sep=";")
+    docks_total_df.to_csv(grandparent_folder / "Data" / "Processing_files" / "Dock_locations" / f'{dock_name}_docks.csv', index=False,sep=";")
     
 def generate_ship_info(df, filename, grandparent_folder):
     ship_info_df = df[["mmsi","imo","name","callsign","length","width","type","date_min","date_max"]]
@@ -64,7 +64,7 @@ def generate_ship_info(df, filename, grandparent_folder):
         ship_info_df.loc[ship_info_df["mmsi"] == m, "date_max"] = max(df_mmsi["date_time_utc"])
 
 
-    ship_info_df.to_csv(grandparent_folder / "Data" / "Processing_files" / "Ship_info" / f"{filename}_ship_info.csv", index=False, sep=";")
+    ship_info_df.to_csv(grandparent_folder / "Data" / "Processing_files" / "Ship_info" / f'{filename}_ship_info.csv', index=False, sep=";")
 
 
 def db_scan_clustering(chunk, db_parameters):
@@ -146,7 +146,7 @@ def main(filename, params, specific_month):
         ais_data_docked_removed = outer_directory / "AIS_data_docked_vessels_removed" / filename
 
     if not (ais_data_docked_removed.exists()  and any(ais_data_docked_removed.iterdir())):
-        dock_data_path = outer_directory / "Dock_locations" / f"{params["filename_dock_locations"]}_docks.csv"
+        dock_data_path = outer_directory / "Dock_locations" / f'{params["filename_dock_locations"]}_docks.csv'
         if not (dock_data_path.exists()):
             print("Dock data not found. Starting processing...")
             localization_docks(filename, params["filename_dock_locations"], params["db_parameters"], specific_month)

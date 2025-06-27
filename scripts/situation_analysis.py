@@ -43,7 +43,7 @@ def get_case_param_from_file(case_name, root, filename, run_params):
     
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
-    ship_path = str(grandparent_folder / "Data" / "Processing_files" / "Ship_info" / f"{filename}_ship_data.csv")
+    ship_path = str(grandparent_folder / "Data" / "Processing_files" / "Ship_info" / f'{filename}_ship_data.csv')
 
     output_path = grandparent_folder / "Data" / "Processing_files" / "Analyzed_encounters" / filename
 

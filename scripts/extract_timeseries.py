@@ -178,7 +178,7 @@ def anchor_point(manual, lon0=None, lat0=None, sit_files=None):
             lat.extend(df["obst_cpa_lat"].tolist())
         lon0 = np.mean(lon)
         lat0 = np.mean(lat)
-        print(f"NED anchor point calculated to: lon:{lon0}, lat:{lat0}")
+        print(f'NED anchor point calculated to: lon:{lon0}, lat:{lat0}')
     return lon0, lat0
 
 
@@ -190,9 +190,9 @@ def main(filename, params, specific_month):
     situation_types = ["HO", "CRSO", "CRGW", "OTSO", "OTGW"]
     base_path = root_path / "Data" / "Output_data" / "Identified_encounters" / filename
     if specific_month != None:
-        read_csv = lambda sit: pd.read_csv(base_path / f"{sit}_{specific_month}.csv", sep=";")
+        read_csv = lambda sit: pd.read_csv(base_path / f'{sit}_{specific_month}.csv', sep=";")
     else:
-        read_csv = lambda sit: pd.read_csv(base_path / f"{sit}.csv", sep=";")
+        read_csv = lambda sit: pd.read_csv(base_path / f'{sit}.csv', sep=";")
     sit_files = {sit: read_csv(sit) for sit in situation_types}
     
     ais_path = root_path / "Data" / "AIS_data" / filename
@@ -290,10 +290,10 @@ def main(filename, params, specific_month):
 
 
     output_path = root_path / "Data" / "Output_data" / "Encounter_timeseries" / filename
-    path_suffix = f"_{specific_month}" if specific_month != None else ""
+    path_suffix = f'_{specific_month}' if specific_month != None else ""
     if not output_path.exists():
         output_path.mkdir(parents=True, exist_ok=True)
     for key, value in timeseries_formatted.items():
-        value.to_csv(output_path / f"{key+path_suffix}_timeseries_{minutes_before}min_beforeCPA_{sample_time}s_sampling.csv", index=False, sep=';')
+        value.to_csv(output_path / f'{key+path_suffix}_timeseries_{minutes_before}min_beforeCPA_{sample_time}s_sampling.csv', index=False, sep=';')
 
         

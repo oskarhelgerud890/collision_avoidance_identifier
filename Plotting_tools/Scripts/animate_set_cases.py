@@ -4,16 +4,15 @@ from pathlib import Path
 
 def main(filename, encounter_type, fullscreen):
     root_path = ((Path(__file__).resolve().parent).parent).parent
-    output_path = root_path / "Data" / "Output_data" / "Identified_encounters" / filename / f"{encounter_type}.csv"
 
     if not output_path.exists():
-        print(f"No {encounter_type} cases found for {filename}")
+        print(f'No {encounter_type} cases found for {filename}')
         return
 
     df = pd.read_csv(output_path, sep=";")
 
     for i, row in df.iterrows():
-        print(f"Case: {row["case"]}\t {i+1}/{len(df)}")
+        print(f'Case: {row["case"]}\t {i+1}/{len(df)}')
         case_ID = row["case"]
         ownship_mmsi = row["own_mmsi"]
         obst_mmsi = row["obst_mmsi"]

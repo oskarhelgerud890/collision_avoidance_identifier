@@ -6,10 +6,10 @@ def main(filename):
     script_path = Path(__file__).resolve()
     grandparent_folder = (script_path.parent).parent
 
-    ship_info_path = grandparent_folder / "Data" / "Processing_files" / "Ship_info" / f"{filename}_ship_data.csv"
+    ship_info_path = grandparent_folder / "Data" / "Processing_files" / "Ship_info" / f'{filename}_ship_data.csv'
 
 
-    print(f"Generating ship info file for {filename}")
+    print(f'Generating ship info file for {filename}')
     
     encounter_files_dir = grandparent_folder / "Data" / "Processing_files" / "Encounters" / filename
 

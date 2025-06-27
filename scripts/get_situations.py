@@ -245,7 +245,7 @@ def processTimespan(folder, AIS_name, near_name):
                 parse_dates = ['date_time_utc']) 
     except (ValueError, TypeError) as e:
         date = Path(AIS_name).stem
-        print(f"Error reading AIS data at date: {date}, skipping. Check for missing or malformed data.")
+        print(f'Error reading AIS data at date: {date}, skipping. Check for missing or malformed data.')
         return
 
     nr.setDf(df)
@@ -259,7 +259,7 @@ def daily_case_generator(directories, filename, grandparent_folder, data_parent)
     for dir in directories:
         encounter_month_path = grandparent_folder / "Data" / "Processing_files" / "Encounters" / filename / dir.name
         if (encounter_month_path.exists() and any(encounter_month_path.iterdir())):
-            print(f"Encounters already found for {filename} in {dir.name}. Skipping.")
+            print(f'Encounters already found for {filename} in {dir.name}. Skipping.')
             continue
 
         proc = []
@@ -269,7 +269,7 @@ def daily_case_generator(directories, filename, grandparent_folder, data_parent)
         for AIS_file in AIS_files:
             date = Path(AIS_file).stem
             end = (Path(AIS_file).stem).split("-")[-1]
-            near_file = str(data_parent / dir / f"nearData_{end}.csv")
+            near_file = str(data_parent / dir / f'nearData_{end}.csv')
 
             folder = dir.stem
             encounter_folder = grandparent_folder / "Data" / "Processing_files" / "Encounters" / filename / folder / date
@@ -301,7 +301,7 @@ def hourly_case_generator(directories, filename, grandparent_folder, data_parent
     for dir in directories:
         encounter_month_path = grandparent_folder / "Data" / "Processing_files" / "Encounters" / filename / dir.name
         if (encounter_month_path.exists() and any(encounter_month_path.iterdir())):
-            print(f"Encounters already found for {filename} in {dir.name}. Skipping.")
+            print(f'Encounters already found for {filename} in {dir.name}. Skipping.')
             continue
 
         proc = []
@@ -315,7 +315,7 @@ def hourly_case_generator(directories, filename, grandparent_folder, data_parent
             date = Path(AIS_file).stem
             end = (Path(AIS_file).stem).split("-")[-1]
             for hour in range(24):  
-                near_file = str(data_parent / dir / f"hourlyNearData_{end}" / f"nearData_{end}_{hour}.csv")
+                near_file = str(data_parent / dir / f'hourlyNearData_{end}' / f'nearData_{end}_{hour}.csv')
                 file_nr += 1
                 if not os.path.exists(near_file):
                     continue

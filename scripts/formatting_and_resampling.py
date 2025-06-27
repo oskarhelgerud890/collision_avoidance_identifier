@@ -67,7 +67,7 @@ def main(filename, specific_month):
             if ("posData" in AIS_file) or ("nearData" in AIS_file):
                 continue
             day = AIS_file.split("-")[2].split(".")[0]
-            if f"posData_{day}.csv" in AIS_files:
+            if f'posData_{day}.csv' in AIS_files:
                 continue
 
             chunks = pd.read_csv((outer_path / dir / AIS_file), chunksize=1000000,sep=';',\
@@ -86,5 +86,5 @@ def main(filename, specific_month):
 
                 cnt += 1
 
-            df.to_csv(outer_path / dir / f"posData_{day}.csv", sep = ";")
+            df.to_csv(outer_path / dir / f'posData_{day}.csv', sep = ";")
             del df

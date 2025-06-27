@@ -94,27 +94,27 @@ def remove_duplicates(df):
 
 def save_file(df, output_path, filename, specific_month):
     if len(df) == 0:
-        print(f"No {filename} cases found")
+        print(f'No {filename} cases found')
     else:
-        output_path = output_path / f"{filename}.csv"
+        output_path = output_path / f'{filename}.csv'
         if output_path.exists():
             output_path.unlink()
         df.to_csv(output_path, sep=';', encoding='utf-8', index=False)
-        print(f"{filename} cases found: {len(df)}")
+        print(f'{filename} cases found: {len(df)}')
 
 def save_file(df, output_path, filename, specific_month):
     if len(df) == 0:
-        print(f"No {filename} cases found")
+        print(f'No {filename} cases found')
     else:
         if specific_month != None:
-            output_path = output_path / f"{filename}_{specific_month}.csv"
+            output_path = output_path / f'{filename}_{specific_month}.csv'
         else:
-            output_path = output_path / f"{filename}.csv"
+            output_path = output_path / f'{filename}.csv'
             
         if output_path.exists():
             output_path.unlink()
         df.to_csv(output_path, sep=';', encoding='utf-8', index=False)
-        print(f"{filename} cases found: {len(df)}")
+        print(f'{filename} cases found: {len(df)}')
 
 
 def main(filename, specific_month):

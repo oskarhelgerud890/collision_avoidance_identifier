@@ -11,7 +11,7 @@ def main(dock_filename):
     root_path = ((Path(__file__).resolve().parent).parent).parent
     map_folder = root_path /  "Plotting_tools" / "Data"
 
-    docks_path = root_path / "Data" / "Processing_files" / "Dock_locations" / f"{dock_filename}_docks.csv"
+    docks_path = root_path / "Data" / "Processing_files" / "Dock_locations" / f'{dock_filename}_docks.csv'
 
     dock_locations = pd.read_csv(docks_path, sep=';')
 
