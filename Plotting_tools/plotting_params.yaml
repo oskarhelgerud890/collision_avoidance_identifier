@@ -1,5 +1,6 @@
-filename: MossHorten2022_2
+filename: MossHorten2022_example
 filename_dock_locations: "MossHorten2022_example"
+specific_month: 202208 # Format: YYYYMM eg. 202201 for January 2022. Only used in plot_encounter_set
 
 # Chose which steps to run. True means run the step, False means skip it.
 run_conditions:

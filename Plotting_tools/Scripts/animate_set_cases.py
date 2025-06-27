@@ -2,8 +2,12 @@ import Scripts.animate_60s_case as animate_60s_case
 import pandas as pd
 from pathlib import Path
 
-def main(filename, encounter_type, fullscreen):
+def main(filename, encounter_type, fullscreen, specific_month):
     root_path = ((Path(__file__).resolve().parent).parent).parent
+    if specific_month != None:
+        output_path = root_path / "Data" / "Output_data" / "Identified_encounters" / filename / f'{encounter_type}_{specific_month}.csv'
+    else:
+        output_path = root_path / "Data" / "Output_data" / "Identified_encounters" / filename / f'{encounter_type}.csv'
 
     if not output_path.exists():
         print(f'No {encounter_type} cases found for {filename}')
