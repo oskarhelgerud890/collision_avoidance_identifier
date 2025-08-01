@@ -10,7 +10,7 @@ The formulae defining the different encounter situations were pruposed by Kyle W
 
 ## Getting Started with CAI
 
-This package includes example data. Instructions for running the example can be found in the [example guide](/example_guide).  
+This package includes example data. Instructions for running the example can be found in the [example guide](/example_guide.md).  
 **Note:** Make sure to install all dependencies before running the example.
 
 ## Workflow:
